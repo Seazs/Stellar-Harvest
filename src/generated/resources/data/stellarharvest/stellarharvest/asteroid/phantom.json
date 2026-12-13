@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:phantom_membrane",
+  "color": "#8CA0C9",
+  "output": "minecraft:phantom_membrane",
+  "shape": "mob",
+  "tier": 1
+}

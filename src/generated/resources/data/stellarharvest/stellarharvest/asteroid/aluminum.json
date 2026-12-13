@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/aluminum",
+  "color": "#C9D2DA",
+  "output": "#c:ingots/aluminum",
+  "shape": "ingot",
+  "tier": 1
+}

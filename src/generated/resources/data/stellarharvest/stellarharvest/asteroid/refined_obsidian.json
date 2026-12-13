@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/refined_obsidian",
+  "color": "#6B4FA0",
+  "output": "#c:ingots/refined_obsidian",
+  "shape": "ingot",
+  "tier": 2
+}

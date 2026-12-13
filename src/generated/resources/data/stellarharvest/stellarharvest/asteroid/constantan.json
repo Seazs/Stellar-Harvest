@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/constantan",
+  "color": "#D9A066",
+  "output": "#c:ingots/constantan",
+  "shape": "ingot",
+  "tier": 2
+}

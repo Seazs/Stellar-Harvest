@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:ink_sac",
+  "color": "#5A6A9B",
+  "output": "minecraft:ink_sac",
+  "shape": "mob",
+  "tier": 1
+}

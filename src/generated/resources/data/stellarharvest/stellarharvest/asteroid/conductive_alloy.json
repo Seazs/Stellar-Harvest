@@ -1,0 +1,7 @@
+{
+  "beacon_block": "enderio:conductive_alloy_block",
+  "color": "#D9A48F",
+  "output": "enderio:conductive_alloy_ingot",
+  "shape": "ingot",
+  "tier": 1
+}

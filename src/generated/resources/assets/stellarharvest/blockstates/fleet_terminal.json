@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "stellarharvest:block/fleet_terminal",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "stellarharvest:block/fleet_terminal"
+    },
+    "facing=south": {
+      "model": "stellarharvest:block/fleet_terminal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stellarharvest:block/fleet_terminal",
+      "y": 270
+    }
+  }
+}

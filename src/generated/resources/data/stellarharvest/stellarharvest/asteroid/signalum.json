@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/signalum",
+  "color": "#FF7A2E",
+  "output": "#c:ingots/signalum",
+  "shape": "ingot",
+  "tier": 2
+}

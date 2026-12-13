@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/vibranium",
+  "color": "#26DB86",
+  "output": "#c:ingots/vibranium",
+  "shape": "ingot",
+  "tier": 5
+}

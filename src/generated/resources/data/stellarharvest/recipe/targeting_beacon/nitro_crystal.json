@@ -1,0 +1,45 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/netherite"
+      }
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "powah:crystal_nitro"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "powah:nitro_crystal_block"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "stellarharvest:targeting_beacon",
+  "key": {
+    "B": {
+      "item": "powah:nitro_crystal_block"
+    },
+    "C": {
+      "item": "stellarharvest:targeting_core"
+    },
+    "M": {
+      "tag": "c:ingots/netherite"
+    }
+  },
+  "pattern": [
+    "BMB",
+    "MCM",
+    "BMB"
+  ],
+  "result": {
+    "components": {
+      "stellarharvest:target": "stellarharvest:nitro_crystal"
+    },
+    "count": 1,
+    "id": "stellarharvest:targeting_beacon"
+  }
+}

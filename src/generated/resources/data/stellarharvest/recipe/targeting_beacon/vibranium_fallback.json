@@ -1,0 +1,48 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/allthemodium"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/vibranium"
+      }
+    },
+    {
+      "type": "neoforge:tag_empty",
+      "tag": "c:storage_blocks/vibranium"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "stellarharvest:targeting_beacon",
+  "key": {
+    "B": {
+      "tag": "c:ingots/vibranium"
+    },
+    "C": {
+      "item": "stellarharvest:targeting_core"
+    },
+    "M": {
+      "tag": "c:ingots/allthemodium"
+    }
+  },
+  "pattern": [
+    "BMB",
+    "MCM",
+    "BMB"
+  ],
+  "result": {
+    "components": {
+      "stellarharvest:target": "stellarharvest:vibranium"
+    },
+    "count": 1,
+    "id": "stellarharvest:targeting_beacon"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/emerald",
+  "color": "#2ED66B",
+  "output": "#c:gems/emerald",
+  "shape": "gem",
+  "tier": 3
+}

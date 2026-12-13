@@ -1,0 +1,7 @@
+{
+  "beacon_block": "enderio:energetic_alloy_block",
+  "color": "#F0A040",
+  "output": "enderio:energetic_alloy_ingot",
+  "shape": "ingot",
+  "tier": 2
+}

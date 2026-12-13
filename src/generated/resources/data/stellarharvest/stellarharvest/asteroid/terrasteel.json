@@ -1,0 +1,7 @@
+{
+  "beacon_block": "botania:terrasteel_block",
+  "color": "#4AD94A",
+  "output": "botania:terrasteel_ingot",
+  "shape": "ingot",
+  "tier": 3
+}

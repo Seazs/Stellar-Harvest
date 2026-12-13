@@ -1,0 +1,51 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:gems/diamond"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/iridium"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:storage_blocks/iridium"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "stellarharvest:targeting_beacon",
+  "key": {
+    "B": {
+      "tag": "c:storage_blocks/iridium"
+    },
+    "C": {
+      "item": "stellarharvest:targeting_core"
+    },
+    "M": {
+      "tag": "c:gems/diamond"
+    }
+  },
+  "pattern": [
+    "BMB",
+    "MCM",
+    "BMB"
+  ],
+  "result": {
+    "components": {
+      "stellarharvest:target": "stellarharvest:iridium"
+    },
+    "count": 1,
+    "id": "stellarharvest:targeting_beacon"
+  }
+}

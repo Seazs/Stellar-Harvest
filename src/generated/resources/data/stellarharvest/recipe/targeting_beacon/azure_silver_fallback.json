@@ -1,0 +1,48 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/iron"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/azure_silver"
+      }
+    },
+    {
+      "type": "neoforge:tag_empty",
+      "tag": "c:storage_blocks/azure_silver"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "stellarharvest:targeting_beacon",
+  "key": {
+    "B": {
+      "tag": "c:ingots/azure_silver"
+    },
+    "C": {
+      "item": "stellarharvest:targeting_core"
+    },
+    "M": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "BMB",
+    "MCM",
+    "BMB"
+  ],
+  "result": {
+    "components": {
+      "stellarharvest:target": "stellarharvest:azure_silver"
+    },
+    "count": 1,
+    "id": "stellarharvest:targeting_beacon"
+  }
+}

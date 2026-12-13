@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/pig_iron",
+  "color": "#E8A3A3",
+  "output": "#c:ingots/pig_iron",
+  "shape": "ingot",
+  "tier": 1
+}

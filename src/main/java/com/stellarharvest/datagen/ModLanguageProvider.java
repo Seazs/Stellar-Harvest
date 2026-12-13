@@ -1,0 +1,164 @@
+package com.stellarharvest.datagen;
+
+import com.stellarharvest.StellarHarvest;
+import com.stellarharvest.Tiers;
+import com.stellarharvest.registry.ModBlocks;
+import com.stellarharvest.registry.ModItems;
+import net.minecraft.data.PackOutput;
+import net.neoforged.neoforge.common.data.LanguageProvider;
+
+public final class ModLanguageProvider {
+    private ModLanguageProvider() {}
+
+    public static class English extends LanguageProvider {
+        public English(PackOutput output) {
+            super(output, StellarHarvest.MOD_ID, "en_us");
+        }
+
+        @Override
+        protected void addTranslations() {
+            add("itemGroup.stellarharvest", "Stellar Harvest");
+            add(ModBlocks.ORBITAL_LAUNCHER.get(), "Orbital Launcher");
+            add(ModBlocks.ORBITAL_RECEIVER.get(), "Orbital Receiver");
+            add(ModBlocks.FLEET_TERMINAL.get(), "Fleet Terminal");
+            add(ModItems.TARGETING_CORE.get(), "Targeting Core");
+            add(ModItems.THRUSTER.get(), "Thruster");
+            add(ModItems.TARGETING_BEACON.get(), "Targeting Beacon");
+            for (int t = 1; t <= Tiers.MAX; t++) add(ModItems.drone(t), "Mining Drone (Tier " + t + ")");
+
+            add("tooltip.stellarharvest.tier", "Tier %s");
+            add("tooltip.stellarharvest.drone.mines", "Mines asteroids of tier %s and below");
+            add("tooltip.stellarharvest.drone.hint", "Launch it with an Orbital Launcher. Stays in orbit forever.");
+            add("tooltip.stellarharvest.beacon.target", "Target: %s");
+            add("tooltip.stellarharvest.beacon.no_target", "No target");
+            add("tooltip.stellarharvest.beacon.hint", "Install it in a Targeting Array: unlocks this asteroid and adds robot capacity.");
+            add("info.stellarharvest.launch_cost", "Launch cost: %s FE");
+            add("info.stellarharvest.drone.power", "Mining power: %s (= %s tier 1 drones)");
+            add("info.stellarharvest.drone.reference", "%s of them on a tier 1 asteroid: %s");
+            add("info.stellarharvest.drone.table", "Production of %s of these drones:");
+            add("info.stellarharvest.drone.table_row", "  tier %s asteroid: %s");
+            add("info.stellarharvest.drone.scaling", "Doubling a fleet multiplies its production by %s.");
+            add("info.stellarharvest.beacon.tier", "Resource tier %s: needs tier %s drones or better");
+            add("info.stellarharvest.beacon.energy", "Receiver energy: %s FE per item");
+            add("info.stellarharvest.beacon.table", "Production of one full beacon (%s robots):");
+            add("info.stellarharvest.beacon.table_row", "  tier %s drones: %s");
+            add("info.stellarharvest.launcher", "Launches mining drones into orbit (adds them to your fleet). Charges with FE: higher tier drones cost more. Removing the item refunds the charge. Accepts automation.");
+            add("info.stellarharvest.receiver", "Receives everything your fleet mines. Needs FE for each item received, and pushes items into adjacent inventories (or let pipes extract them). Only one receiver per player is active: sneak + use to activate another. Items waiting are kept in orbit, breaking the receiver loses nothing.");
+            add("info.stellarharvest.terminal", "Shows your fleet: unlocked asteroids, drones per tier and production. Assign each drone tier to each asteroid individually.");
+            add("info.stellarharvest.core", "Crafting component of targeting beacons: combine it with 4 storage blocks of the resource to target.");
+
+            add("gui.stellarharvest.energy", "Energy: %s / %s FE");
+            add("gui.stellarharvest.launcher.idle", "Insert a mining drone");
+            add("gui.stellarharvest.array.idle", "Insert a targeting beacon");
+            add("block.stellarharvest.targeting_array", "Targeting Array");
+            add("info.stellarharvest.array", "Installs targeting beacons. Charges FE (more for higher tier asteroids), then consumes the beacon: the first beacon of an asteroid unlocks it, each beacon lets it hold more robots. Removing the item refunds the charge. Accepts automation.");
+            add("info.stellarharvest.install_cost", "Install cost: %s FE");
+            add("info.stellarharvest.beacon.capacity", "+%s robots on this asteroid");
+            add("gui.stellarharvest.terminal.tooltip.capacity", "Robots: %s / %s (%s beacons)");
+            add("gui.stellarharvest.launcher.charging", "Charging... %s%%");
+            add("gui.stellarharvest.launcher.already_unlocked", "Asteroid already unlocked");
+            add("gui.stellarharvest.launcher.invalid_target", "Unknown asteroid");
+            add("gui.stellarharvest.launcher.no_owner", "No owner: break and replace");
+            add("gui.stellarharvest.terminal.title", "Fleet Terminal");
+            add("gui.stellarharvest.terminal.owner", "Owner: %s");
+            add("gui.stellarharvest.terminal.receiver_ok", "Receiver online");
+            add("gui.stellarharvest.terminal.receiver_missing", "No receiver!");
+            add("gui.stellarharvest.terminal.empty",
+                    "No asteroid unlocked yet. Craft a Targeting Beacon with 4 storage blocks of a resource and install it in a Targeting Array.");
+            add("gui.stellarharvest.terminal.total", "Total: %s");
+            add("gui.stellarharvest.terminal.hint", "Shift ±10 · Ctrl ±100 · Right-click: all/none");
+            add("gui.stellarharvest.terminal.tier_info", "Tier %s robots: %s (%s free)");
+            add("gui.stellarharvest.terminal.auto", "Auto");
+            add("gui.stellarharvest.terminal.clear", "Clear");
+            add("gui.stellarharvest.terminal.too_low", "Robot tier too low");
+            add("gui.stellarharvest.terminal.tooltip.resource_tier", "Resource tier %s");
+            add("gui.stellarharvest.terminal.tooltip.robots", "Tier %s robots: %s");
+            add("gui.stellarharvest.terminal.tooltip.no_robots", "No robot assigned");
+            add("gui.stellarharvest.terminal.tooltip.power", "Mining power: %s");
+            add("gui.stellarharvest.terminal.tooltip.rate", "Production: %s");
+
+            add("message.stellarharvest.receiver.active", "Active receiver of %s");
+            add("message.stellarharvest.receiver.inactive", "Inactive receiver (owner: %s). Sneak + use to activate it.");
+            add("message.stellarharvest.receiver.activated", "This receiver is now active");
+            add("message.stellarharvest.receiver.energy", "Energy: %s / %s FE");
+            add("message.stellarharvest.receiver.buffer", "Buffered items: %s");
+            add("message.stellarharvest.receiver.rate", "Production: %s");
+        }
+    }
+
+    public static class French extends LanguageProvider {
+        public French(PackOutput output) {
+            super(output, StellarHarvest.MOD_ID, "fr_fr");
+        }
+
+        @Override
+        protected void addTranslations() {
+            add("itemGroup.stellarharvest", "Stellar Harvest");
+            add(ModBlocks.ORBITAL_LAUNCHER.get(), "Lanceur orbital");
+            add(ModBlocks.ORBITAL_RECEIVER.get(), "Receveur orbital");
+            add(ModBlocks.FLEET_TERMINAL.get(), "Terminal de flotte");
+            add(ModItems.TARGETING_CORE.get(), "Noyau de ciblage");
+            add(ModItems.THRUSTER.get(), "Propulseur");
+            add(ModItems.TARGETING_BEACON.get(), "Balise de ciblage");
+            for (int t = 1; t <= Tiers.MAX; t++) add(ModItems.drone(t), "Drone de minage (tier " + t + ")");
+
+            add("tooltip.stellarharvest.tier", "Tier %s");
+            add("tooltip.stellarharvest.drone.mines", "Mine les astéroïdes de tier %s et inférieurs");
+            add("tooltip.stellarharvest.drone.hint", "À lancer avec un lanceur orbital. Reste en orbite pour toujours.");
+            add("tooltip.stellarharvest.beacon.target", "Cible : %s");
+            add("tooltip.stellarharvest.beacon.no_target", "Aucune cible");
+            add("tooltip.stellarharvest.beacon.hint", "Installez-la dans une baie de ciblage : débloque cet astéroïde et ajoute de la capacité en robots.");
+            add("info.stellarharvest.launch_cost", "Coût de lancement : %s FE");
+            add("info.stellarharvest.drone.power", "Puissance de minage : %s (= %s drones de tier 1)");
+            add("info.stellarharvest.drone.reference", "%s de ces drones sur un astéroïde de tier 1 : %s");
+            add("info.stellarharvest.drone.table", "Production de %s de ces drones :");
+            add("info.stellarharvest.drone.table_row", "  astéroïde de tier %s : %s");
+            add("info.stellarharvest.drone.scaling", "Doubler une flotte multiplie sa production par %s.");
+            add("info.stellarharvest.beacon.tier", "Ressource de tier %s : drones de tier %s ou plus");
+            add("info.stellarharvest.beacon.energy", "Énergie du receveur : %s FE par item");
+            add("info.stellarharvest.beacon.table", "Production d'une balise pleine (%s robots) :");
+            add("info.stellarharvest.beacon.table_row", "  drones de tier %s : %s");
+            add("info.stellarharvest.launcher", "Lance les drones de minage en orbite (ajoutés à votre flotte). Se charge en FE : les drones de tier élevé coûtent plus cher. Retirer l'objet rend l'énergie. Compatible automatisation.");
+            add("info.stellarharvest.receiver", "Reçoit tout ce que votre flotte extrait. Consomme des FE par item reçu et pousse les items dans les inventaires adjacents (ou laissez des tuyaux les extraire). Un seul receveur actif par joueur : accroupi + clic pour en activer un autre. Les items en attente restent en orbite : casser le receveur ne fait rien perdre.");
+            add("info.stellarharvest.terminal", "Affiche votre flotte : astéroïdes débloqués, drones par tier et production. Affectez chaque tier de drones à chaque astéroïde individuellement.");
+            add("info.stellarharvest.core", "Composant des balises de ciblage : à combiner avec 4 blocs de stockage de la ressource visée.");
+
+            add("gui.stellarharvest.energy", "Énergie : %s / %s FE");
+            add("gui.stellarharvest.launcher.idle", "Insérez un drone de minage");
+            add("gui.stellarharvest.array.idle", "Insérez une balise de ciblage");
+            add("block.stellarharvest.targeting_array", "Baie de ciblage");
+            add("info.stellarharvest.array", "Installe les balises de ciblage. Se charge en FE (plus pour les astéroïdes de tier élevé), puis consomme la balise : la première balise d'un astéroïde le débloque, chaque balise lui permet d'accueillir plus de robots. Retirer l'objet rend l'énergie. Compatible automatisation.");
+            add("info.stellarharvest.install_cost", "Coût d'installation : %s FE");
+            add("info.stellarharvest.beacon.capacity", "+%s robots sur cet astéroïde");
+            add("gui.stellarharvest.terminal.tooltip.capacity", "Robots : %s / %s (%s balises)");
+            add("gui.stellarharvest.launcher.charging", "Chargement... %s %%");
+            add("gui.stellarharvest.launcher.already_unlocked", "Astéroïde déjà débloqué");
+            add("gui.stellarharvest.launcher.invalid_target", "Astéroïde inconnu");
+            add("gui.stellarharvest.launcher.no_owner", "Sans propriétaire : cassez et reposez");
+            add("gui.stellarharvest.terminal.title", "Terminal de flotte");
+            add("gui.stellarharvest.terminal.owner", "Propriétaire : %s");
+            add("gui.stellarharvest.terminal.receiver_ok", "Receveur actif");
+            add("gui.stellarharvest.terminal.receiver_missing", "Aucun receveur !");
+            add("gui.stellarharvest.terminal.empty",
+                    "Aucun astéroïde débloqué. Fabriquez une balise de ciblage avec 4 blocs d'une ressource et installez-la dans une baie de ciblage.");
+            add("gui.stellarharvest.terminal.total", "Total : %s");
+            add("gui.stellarharvest.terminal.hint", "Maj ±10 · Ctrl ±100 · Clic droit : tout/rien");
+            add("gui.stellarharvest.terminal.tier_info", "Robots tier %s : %s (%s libres)");
+            add("gui.stellarharvest.terminal.auto", "Auto");
+            add("gui.stellarharvest.terminal.clear", "Vider");
+            add("gui.stellarharvest.terminal.too_low", "Tier de robot trop bas");
+            add("gui.stellarharvest.terminal.tooltip.resource_tier", "Ressource de tier %s");
+            add("gui.stellarharvest.terminal.tooltip.robots", "Robots tier %s : %s");
+            add("gui.stellarharvest.terminal.tooltip.no_robots", "Aucun robot affecté");
+            add("gui.stellarharvest.terminal.tooltip.power", "Puissance de minage : %s");
+            add("gui.stellarharvest.terminal.tooltip.rate", "Production : %s");
+
+            add("message.stellarharvest.receiver.active", "Receveur actif de %s");
+            add("message.stellarharvest.receiver.inactive", "Receveur inactif (propriétaire : %s). Accroupi + clic pour l'activer.");
+            add("message.stellarharvest.receiver.activated", "Ce receveur est maintenant actif");
+            add("message.stellarharvest.receiver.energy", "Énergie : %s / %s FE");
+            add("message.stellarharvest.receiver.buffer", "Items en tampon : %s");
+            add("message.stellarharvest.receiver.rate", "Production : %s");
+        }
+    }
+}

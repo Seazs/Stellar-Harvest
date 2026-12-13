@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "C": {
+      "item": "stellarharvest:targeting_core"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "T": {
+      "item": "stellarharvest:thruster"
+    }
+  },
+  "pattern": [
+    "BCB",
+    "TFT",
+    "BRB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:orbital_launcher"
+  }
+}

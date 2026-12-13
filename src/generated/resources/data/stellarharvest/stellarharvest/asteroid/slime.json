@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:slime_block",
+  "color": "#7EC85A",
+  "output": "minecraft:slime_ball",
+  "shape": "mob",
+  "tier": 1
+}

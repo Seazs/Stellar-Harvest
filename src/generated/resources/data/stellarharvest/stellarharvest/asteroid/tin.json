@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/tin",
+  "color": "#B4C8DA",
+  "output": "#c:ingots/tin",
+  "shape": "ingot",
+  "tier": 1
+}

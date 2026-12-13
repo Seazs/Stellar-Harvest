@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/ruby",
+  "color": "#E0204A",
+  "output": "#c:gems/ruby",
+  "shape": "gem",
+  "tier": 2
+}

@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/zinc",
+  "color": "#B8C7B0",
+  "output": "#c:ingots/zinc",
+  "shape": "ingot",
+  "tier": 1
+}

@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:gunpowder",
+  "color": "#4FC24F",
+  "output": "minecraft:gunpowder",
+  "shape": "mob",
+  "tier": 1
+}

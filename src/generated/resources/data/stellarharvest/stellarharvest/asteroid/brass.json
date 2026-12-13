@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/brass",
+  "color": "#E6C45C",
+  "output": "#c:ingots/brass",
+  "shape": "ingot",
+  "tier": 1
+}

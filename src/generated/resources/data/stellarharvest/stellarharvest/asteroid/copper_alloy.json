@@ -1,0 +1,7 @@
+{
+  "beacon_block": "enderio:copper_alloy_block",
+  "color": "#D58C57",
+  "output": "enderio:copper_alloy_ingot",
+  "shape": "ingot",
+  "tier": 1
+}

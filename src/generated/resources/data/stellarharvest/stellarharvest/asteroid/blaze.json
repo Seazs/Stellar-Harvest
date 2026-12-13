@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:blaze_rod",
+  "color": "#FFB000",
+  "output": "minecraft:blaze_rod",
+  "shape": "mob",
+  "tier": 2
+}

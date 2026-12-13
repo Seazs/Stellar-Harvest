@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/unobtainium",
+  "color": "#CE51E0",
+  "output": "#c:ingots/unobtainium",
+  "shape": "ingot",
+  "tier": 6
+}

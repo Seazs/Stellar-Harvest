@@ -1,0 +1,7 @@
+{
+  "beacon_block": "botania:elementium_block",
+  "color": "#F08CD0",
+  "output": "botania:elementium_ingot",
+  "shape": "ingot",
+  "tier": 2
+}

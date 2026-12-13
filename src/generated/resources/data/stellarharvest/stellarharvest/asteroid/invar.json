@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/invar",
+  "color": "#B5BDB5",
+  "output": "#c:ingots/invar",
+  "shape": "ingot",
+  "tier": 2
+}

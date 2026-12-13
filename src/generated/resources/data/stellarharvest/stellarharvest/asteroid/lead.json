@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/lead",
+  "color": "#7E82AA",
+  "output": "#c:ingots/lead",
+  "shape": "ingot",
+  "tier": 1
+}

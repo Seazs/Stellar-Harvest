@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/allthemodium"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:ingots/allthemodium"
+    },
+    "P": {
+      "item": "stellarharvest:mining_drone_t4"
+    },
+    "T": {
+      "item": "stellarharvest:thruster"
+    }
+  },
+  "pattern": [
+    "MMM",
+    "MPM",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:mining_drone_t5"
+  }
+}

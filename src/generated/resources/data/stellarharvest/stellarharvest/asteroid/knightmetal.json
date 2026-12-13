@@ -1,0 +1,7 @@
+{
+  "beacon_block": "twilightforest:knightmetal_block",
+  "color": "#C9D9A8",
+  "output": "twilightforest:knightmetal_ingot",
+  "shape": "ingot",
+  "tier": 2
+}

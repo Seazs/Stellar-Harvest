@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/electrum",
+  "color": "#F0E07A",
+  "output": "#c:ingots/electrum",
+  "shape": "ingot",
+  "tier": 2
+}

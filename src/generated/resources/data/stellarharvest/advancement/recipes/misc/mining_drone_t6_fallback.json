@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:tag_empty",
+      "tag": "c:ingots/unobtainium"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_drone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "stellarharvest:mining_drone_t5"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "stellarharvest:mining_drone_t6_fallback"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_drone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "stellarharvest:mining_drone_t6_fallback"
+    ]
+  }
+}

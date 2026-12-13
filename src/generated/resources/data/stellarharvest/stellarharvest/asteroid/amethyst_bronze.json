@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/amethyst_bronze",
+  "color": "#C47EBA",
+  "output": "#c:ingots/amethyst_bronze",
+  "shape": "ingot",
+  "tier": 1
+}

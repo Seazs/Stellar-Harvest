@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:ingots/gold"
+    },
+    "P": {
+      "item": "stellarharvest:mining_drone_t1"
+    },
+    "T": {
+      "item": "stellarharvest:thruster"
+    }
+  },
+  "pattern": [
+    "MMM",
+    "MPM",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:mining_drone_t2"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/sapphire",
+  "color": "#2F4FE0",
+  "output": "#c:gems/sapphire",
+  "shape": "gem",
+  "tier": 2
+}

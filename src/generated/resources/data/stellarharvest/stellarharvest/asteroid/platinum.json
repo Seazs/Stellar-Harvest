@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/platinum",
+  "color": "#9FE0F0",
+  "output": "#c:ingots/platinum",
+  "shape": "ingot",
+  "tier": 3
+}

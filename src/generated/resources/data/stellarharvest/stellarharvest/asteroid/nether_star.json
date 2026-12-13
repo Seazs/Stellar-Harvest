@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:nether_star",
+  "color": "#F5F5D0",
+  "output": "minecraft:nether_star",
+  "shape": "star",
+  "tier": 4
+}

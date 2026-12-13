@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:bone_block",
+  "color": "#E3E0CF",
+  "output": "minecraft:bone",
+  "shape": "mob",
+  "tier": 1
+}

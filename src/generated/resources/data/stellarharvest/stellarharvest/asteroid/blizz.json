@@ -1,0 +1,7 @@
+{
+  "beacon_block": "thermal:blizz_rod",
+  "color": "#9FD9F5",
+  "output": "thermal:blizz_rod",
+  "shape": "mob",
+  "tier": 1
+}

@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/enderium",
+  "color": "#1F6F6F",
+  "output": "#c:ingots/enderium",
+  "shape": "ingot",
+  "tier": 3
+}

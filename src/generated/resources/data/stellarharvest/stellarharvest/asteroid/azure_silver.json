@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/azure_silver",
+  "color": "#FABEFC",
+  "output": "#c:ingots/azure_silver",
+  "shape": "ingot",
+  "tier": 1
+}

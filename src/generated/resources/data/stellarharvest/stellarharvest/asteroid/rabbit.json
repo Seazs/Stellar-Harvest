@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:rabbit_hide",
+  "color": "#C9A37A",
+  "output": "minecraft:rabbit_hide",
+  "shape": "mob",
+  "tier": 1
+}

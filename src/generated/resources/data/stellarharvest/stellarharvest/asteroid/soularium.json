@@ -1,0 +1,7 @@
+{
+  "beacon_block": "enderio:soularium_block",
+  "color": "#7A5A3A",
+  "output": "enderio:soularium_ingot",
+  "shape": "ingot",
+  "tier": 2
+}

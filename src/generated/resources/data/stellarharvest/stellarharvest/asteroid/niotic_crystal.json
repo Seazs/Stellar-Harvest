@@ -1,0 +1,7 @@
+{
+  "beacon_block": "powah:niotic_crystal_block",
+  "color": "#5AB0F0",
+  "output": "powah:crystal_niotic",
+  "shape": "gem",
+  "tier": 3
+}

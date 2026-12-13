@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/rose_gold",
+  "color": "#F2A88C",
+  "output": "#c:ingots/rose_gold",
+  "shape": "ingot",
+  "tier": 2
+}

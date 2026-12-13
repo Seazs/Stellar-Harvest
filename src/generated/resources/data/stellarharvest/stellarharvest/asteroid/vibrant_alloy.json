@@ -1,0 +1,7 @@
+{
+  "beacon_block": "enderio:vibrant_alloy_block",
+  "color": "#A0E05A",
+  "output": "enderio:vibrant_alloy_ingot",
+  "shape": "ingot",
+  "tier": 3
+}

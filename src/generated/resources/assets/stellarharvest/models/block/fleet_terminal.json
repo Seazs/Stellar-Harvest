@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "stellarharvest:block/machine_bottom",
+    "front": "stellarharvest:block/fleet_terminal_front",
+    "side": "stellarharvest:block/fleet_terminal_side",
+    "top": "stellarharvest:block/fleet_terminal_top"
+  }
+}

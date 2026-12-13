@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/redstone",
+  "color": "#E01B1B",
+  "output": "#c:dusts/redstone",
+  "shape": "dust",
+  "tier": 1
+}

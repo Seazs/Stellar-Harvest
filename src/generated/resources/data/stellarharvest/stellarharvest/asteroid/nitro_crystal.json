@@ -1,0 +1,7 @@
+{
+  "beacon_block": "powah:nitro_crystal_block",
+  "color": "#E03A3A",
+  "output": "powah:crystal_nitro",
+  "shape": "star",
+  "tier": 4
+}

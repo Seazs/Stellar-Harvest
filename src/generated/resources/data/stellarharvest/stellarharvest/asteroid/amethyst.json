@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:amethyst_block",
+  "color": "#A77BE0",
+  "output": "minecraft:amethyst_shard",
+  "shape": "gem",
+  "tier": 1
+}

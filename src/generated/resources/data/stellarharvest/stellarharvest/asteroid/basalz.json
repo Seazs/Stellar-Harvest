@@ -1,0 +1,7 @@
+{
+  "beacon_block": "thermal:basalz_rod",
+  "color": "#6B5A55",
+  "output": "thermal:basalz_rod",
+  "shape": "mob",
+  "tier": 1
+}

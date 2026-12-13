@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/diamond",
+  "color": "#5CE1E6",
+  "output": "#c:gems/diamond",
+  "shape": "gem",
+  "tier": 3
+}

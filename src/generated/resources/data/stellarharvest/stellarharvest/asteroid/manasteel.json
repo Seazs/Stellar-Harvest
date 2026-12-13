@@ -1,0 +1,7 @@
+{
+  "beacon_block": "botania:manasteel_block",
+  "color": "#5A9CF0",
+  "output": "botania:manasteel_ingot",
+  "shape": "ingot",
+  "tier": 1
+}

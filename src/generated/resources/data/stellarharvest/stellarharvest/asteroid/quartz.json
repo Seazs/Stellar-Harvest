@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/quartz",
+  "color": "#EDE6DD",
+  "output": "#c:gems/quartz",
+  "shape": "gem",
+  "tier": 1
+}

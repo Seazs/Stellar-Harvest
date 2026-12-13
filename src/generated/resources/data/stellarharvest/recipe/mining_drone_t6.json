@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/unobtainium"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:ingots/unobtainium"
+    },
+    "P": {
+      "item": "stellarharvest:mining_drone_t5"
+    },
+    "S": {
+      "tag": "c:nether_stars"
+    },
+    "T": {
+      "item": "stellarharvest:thruster"
+    }
+  },
+  "pattern": [
+    "MSM",
+    "MPM",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:mining_drone_t6"
+  }
+}

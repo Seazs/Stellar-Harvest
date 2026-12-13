@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/coal",
+  "color": "#5A5A5A",
+  "output": "minecraft:coal",
+  "shape": "dust",
+  "tier": 1
+}

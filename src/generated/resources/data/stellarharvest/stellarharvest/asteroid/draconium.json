@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/draconium",
+  "color": "#8A3AD9",
+  "output": "#c:ingots/draconium",
+  "shape": "ingot",
+  "tier": 3
+}

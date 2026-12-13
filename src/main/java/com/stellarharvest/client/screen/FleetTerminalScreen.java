@@ -1,0 +1,303 @@
+package com.stellarharvest.client.screen;
+
+import com.stellarharvest.Tiers;
+import com.stellarharvest.network.FleetActionPayload;
+import com.stellarharvest.network.FleetSyncPayload;
+import com.stellarharvest.network.RequestFleetPayload;
+import com.stellarharvest.network.SetAllocationPayload;
+import com.stellarharvest.util.Format;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Fleet management. One tab per robot tier: assign that tier's robots to each asteroid it can mine.
+ * Each row shows the robots of the selected tier on the asteroid, the total mining power and the resulting rate.
+ */
+public class FleetTerminalScreen extends Screen {
+    private static final int W = 300, H = 222;
+    private static final int TABS_Y = 34, TAB_W = 46, TAB_H = 14;
+    private static final int INFO_Y = 54;
+    private static final int LIST_Y = 72, ROW_H = 20, VISIBLE_ROWS = 6;
+    private static final int MINUS_X = 140, PLUS_X = 196, BTN = 12;
+    private static final int ACTION_W = 40;
+
+    private FleetSyncPayload data;
+    private int selectedTier = 1;
+    private int scroll;
+    private int ticks;
+    private int left, top;
+
+    public FleetTerminalScreen(FleetSyncPayload data) {
+        super(Component.translatable("gui.stellarharvest.terminal.title"));
+        this.data = data;
+        for (int t = 1; t <= Tiers.MAX; t++) {
+            if (data.robots()[t - 1] > 0) {
+                selectedTier = t;
+                break;
+            }
+        }
+    }
+
+    public BlockPos pos() {
+        return data.pos();
+    }
+
+    public void update(FleetSyncPayload data) {
+        this.data = data;
+        scroll = Mth.clamp(scroll, 0, maxScroll());
+    }
+
+    @Override
+    protected void init() {
+        left = (width - W) / 2;
+        top = (height - H) / 2;
+    }
+
+    @Override
+    public void tick() {
+        if (++ticks % 20 == 0) PacketDistributor.sendToServer(new RequestFleetPayload(data.pos()));
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private int maxScroll() {
+        return Math.max(0, data.entries().size() - VISIBLE_ROWS);
+    }
+
+    // ---------------------------------------------------------------- rendering
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        g.fill(left, top, left + W, top + H, 0xF01B1F2B);
+        g.renderOutline(left, top, W, H, 0xFF5A6A8C);
+
+        g.drawString(font, title, left + 8, top + 8, 0xFFE6EAF2, false);
+        g.drawString(font, Component.translatable("gui.stellarharvest.terminal.owner", data.ownerName()),
+                left + 8, top + 20, 0xFFAAB4C8, false);
+        Component receiver = Component.translatable(data.hasReceiver()
+                ? "gui.stellarharvest.terminal.receiver_ok" : "gui.stellarharvest.terminal.receiver_missing");
+        g.drawString(font, receiver, left + W - 8 - font.width(receiver), top + 8,
+                data.hasReceiver() ? 0xFF7CDB8A : 0xFFFF6B6B, false);
+
+        renderTabs(g, mouseX, mouseY);
+        renderTierInfo(g, mouseX, mouseY);
+        g.fill(left + 6, top + LIST_Y - 4, left + W - 6, top + LIST_Y - 3, 0xFF3A4560);
+
+        List<Component> tooltip = null;
+        if (data.entries().isEmpty()) {
+            g.drawWordWrap(font, Component.translatable("gui.stellarharvest.terminal.empty"),
+                    left + 12, top + LIST_Y + 10, W - 24, 0xFFAAB4C8);
+        } else {
+            tooltip = renderRows(g, mouseX, mouseY);
+        }
+
+        double total = 0;
+        for (FleetSyncPayload.Entry e : data.entries()) total += e.rate();
+        g.drawString(font, Component.translatable("gui.stellarharvest.terminal.total", Format.rate(total)),
+                left + 8, top + H - 14, 0xFFAAB4C8, false);
+        if (data.canEdit()) {
+            Component hint = Component.translatable("gui.stellarharvest.terminal.hint");
+            g.drawString(font, hint, left + W - 8 - font.width(hint), top + H - 14, 0xFF6C7893, false);
+        }
+        if (tooltip != null) g.renderComponentTooltip(font, tooltip, mouseX, mouseY);
+    }
+
+    private void renderTabs(GuiGraphics g, int mouseX, int mouseY) {
+        for (int t = 1; t <= Tiers.MAX; t++) {
+            int x = tabX(t), y = top + TABS_Y;
+            boolean selected = t == selectedTier;
+            boolean hover = inside(mouseX, mouseY, x, y, TAB_W - 2, TAB_H);
+            g.fill(x, y, x + TAB_W - 2, y + TAB_H, selected ? 0xFF3A4560 : hover ? 0xFF2C3447 : 0xFF222838);
+            g.renderOutline(x, y, TAB_W - 2, TAB_H, selected ? tierColor(t) : 0xFF3A4560);
+            String label = "T" + t + " " + Format.compact(data.robots()[t - 1]);
+            g.drawString(font, label, x + (TAB_W - 2 - font.width(label)) / 2, y + 3, tierColor(t), false);
+        }
+    }
+
+    private void renderTierInfo(GuiGraphics g, int mouseX, int mouseY) {
+        int t = selectedTier;
+        Component info = Component.translatable("gui.stellarharvest.terminal.tier_info", t,
+                Format.compact(data.robots()[t - 1]), Format.compact(data.free()[t - 1]));
+        g.drawString(font, info, left + 8, top + INFO_Y + 2, 0xFFE6EAF2, false);
+        if (data.canEdit()) {
+            drawButton(g, autoX(), top + INFO_Y, ACTION_W, Component.translatable("gui.stellarharvest.terminal.auto"), mouseX, mouseY);
+            drawButton(g, clearX(), top + INFO_Y, ACTION_W, Component.translatable("gui.stellarharvest.terminal.clear"), mouseX, mouseY);
+        }
+    }
+
+    private List<Component> renderRows(GuiGraphics g, int mouseX, int mouseY) {
+        List<Component> tooltip = null;
+        for (int i = 0; i < VISIBLE_ROWS; i++) {
+            int index = scroll + i;
+            if (index >= data.entries().size()) break;
+            FleetSyncPayload.Entry e = data.entries().get(index);
+            int y = top + LIST_Y + i * ROW_H;
+            boolean minable = e.tier() <= selectedTier;
+
+            g.renderItem(e.icon(), left + 8, y);
+            g.drawString(font, font.plainSubstrByWidth(e.icon().getHoverName().getString(), 80), left + 28, y + 4,
+                    minable ? 0xFFE6EAF2 : 0xFF6C7893, false);
+            g.drawString(font, "T" + e.tier(), left + 112, y + 4, tierColor(e.tier()), false);
+            // capacity gauge under the name: robots assigned / robots the installed beacons allow
+            long used = e.assignedTotal();
+            int gaugeW = 80;
+            int filled = e.capacity() <= 0 ? 0 : (int) Math.min(gaugeW, used * gaugeW / e.capacity());
+            g.fill(left + 28, y + 14, left + 28 + gaugeW, y + 15, 0xFF2A3346);
+            g.fill(left + 28, y + 14, left + 28 + filled, y + 15, used >= e.capacity() ? 0xFFFFA040 : 0xFF6FD08C);
+
+            if (minable) {
+                if (data.canEdit()) {
+                    drawButton(g, left + MINUS_X, y + 2, BTN, Component.literal("-"), mouseX, mouseY);
+                    drawButton(g, left + PLUS_X, y + 2, BTN, Component.literal("+"), mouseX, mouseY);
+                }
+                String count = Format.compact(e.assigned()[selectedTier - 1]);
+                int center = left + (MINUS_X + BTN + PLUS_X) / 2;
+                g.drawString(font, count, center - font.width(count) / 2, y + 4, tierColor(selectedTier), false);
+            } else {
+                Component locked = Component.translatable("gui.stellarharvest.terminal.too_low");
+                g.drawString(font, locked, left + MINUS_X, y + 4, 0xFF6C7893, false);
+            }
+
+            String rate = Format.rate(e.rate());
+            g.drawString(font, rate, left + W - 10 - font.width(rate), y + 4, e.rate() > 0 ? 0xFF4FC3F7 : 0xFF6C7893, false);
+
+            if (inside(mouseX, mouseY, left + 6, y, W - 12, ROW_H) && !onRowButton(mouseX, y)) {
+                tooltip = rowTooltip(e);
+            }
+        }
+        if (maxScroll() > 0) {
+            int trackH = VISIBLE_ROWS * ROW_H;
+            int barH = Math.max(10, trackH * VISIBLE_ROWS / data.entries().size());
+            int barY = top + LIST_Y + (trackH - barH) * scroll / maxScroll();
+            g.fill(left + W - 5, barY, left + W - 3, barY + barH, 0xFF5A6A8C);
+        }
+        return tooltip;
+    }
+
+    private List<Component> rowTooltip(FleetSyncPayload.Entry e) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(e.icon().getHoverName());
+        lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.resource_tier", e.tier()));
+        boolean any = false;
+        for (int t = e.tier(); t <= Tiers.MAX; t++) {
+            long n = e.assigned()[t - 1];
+            if (n > 0) {
+                lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.robots", t, Format.compact(n)));
+                any = true;
+            }
+        }
+        if (!any) lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.no_robots"));
+        lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.capacity", Format.compact(e.assignedTotal()),
+                Format.compact(e.capacity()), e.beacons()));
+        lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.power", Format.compact(e.power())));
+        lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.rate", Format.rate(e.rate())));
+        return lines;
+    }
+
+    private void drawButton(GuiGraphics g, int x, int y, int w, Component label, int mouseX, int mouseY) {
+        boolean hover = inside(mouseX, mouseY, x, y, w, BTN);
+        g.fill(x, y, x + w, y + BTN, hover ? 0xFF3A4560 : 0xFF262C3D);
+        g.renderOutline(x, y, w, BTN, 0xFF5A6A8C);
+        g.drawString(font, label, x + (w - font.width(label)) / 2 + 1, y + 2, 0xFFE6EAF2, false);
+    }
+
+    // ---------------------------------------------------------------- input
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        for (int t = 1; t <= Tiers.MAX; t++) {
+            if (inside(mouseX, mouseY, tabX(t), top + TABS_Y, TAB_W - 2, TAB_H)) {
+                selectedTier = t;
+                return true;
+            }
+        }
+        if (!data.canEdit()) return super.mouseClicked(mouseX, mouseY, button);
+
+        if (inside(mouseX, mouseY, autoX(), top + INFO_Y, ACTION_W, BTN)) {
+            PacketDistributor.sendToServer(new FleetActionPayload(data.pos(), FleetActionPayload.AUTO_ASSIGN, selectedTier));
+            return true;
+        }
+        if (inside(mouseX, mouseY, clearX(), top + INFO_Y, ACTION_W, BTN)) {
+            PacketDistributor.sendToServer(new FleetActionPayload(data.pos(), FleetActionPayload.CLEAR, selectedTier));
+            return true;
+        }
+
+        for (int i = 0; i < VISIBLE_ROWS; i++) {
+            int index = scroll + i;
+            if (index >= data.entries().size()) break;
+            FleetSyncPayload.Entry e = data.entries().get(index);
+            if (e.tier() > selectedTier) continue;
+            int y = top + LIST_Y + i * ROW_H + 2;
+            long current = e.assigned()[selectedTier - 1];
+            long free = data.free()[selectedTier - 1];
+            long target;
+            if (inside(mouseX, mouseY, left + MINUS_X, y, BTN, BTN)) {
+                target = button == 1 ? 0 : current - step();
+            } else if (inside(mouseX, mouseY, left + PLUS_X, y, BTN, BTN)) {
+                target = button == 1 ? current + free : current + step();
+            } else {
+                continue;
+            }
+            target = Math.max(0, Math.min(target, current + free));
+            if (target != current) {
+                PacketDistributor.sendToServer(new SetAllocationPayload(data.pos(), e.id(), selectedTier, target));
+            }
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        scroll = Mth.clamp(scroll - (int) Math.signum(scrollY), 0, maxScroll());
+        return true;
+    }
+
+    private static long step() {
+        if (hasControlDown()) return 100;
+        if (hasShiftDown()) return 10;
+        return 1;
+    }
+
+    private boolean onRowButton(double mouseX, int rowY) {
+        return inside(mouseX, rowY + 3, left + MINUS_X, rowY + 2, BTN, BTN)
+                || inside(mouseX, rowY + 3, left + PLUS_X, rowY + 2, BTN, BTN);
+    }
+
+    private int tabX(int tier) {
+        return left + 8 + (tier - 1) * TAB_W;
+    }
+
+    private int autoX() {
+        return left + W - 8 - ACTION_W * 2 - 4;
+    }
+
+    private int clearX() {
+        return left + W - 8 - ACTION_W;
+    }
+
+    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    private static int tierColor(int tier) {
+        return switch (tier) {
+            case 1 -> 0xFFD8D8D8;
+            case 2 -> 0xFFFFD34D;
+            case 3 -> 0xFF5CE1E6;
+            case 4 -> 0xFFB07CFF;
+            case 5 -> 0xFFFF8BD1;
+            default -> 0xFFFF5555;
+        };
+    }
+}

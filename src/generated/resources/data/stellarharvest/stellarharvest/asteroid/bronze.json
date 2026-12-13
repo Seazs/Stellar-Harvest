@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/bronze",
+  "color": "#D49A52",
+  "output": "#c:ingots/bronze",
+  "shape": "ingot",
+  "tier": 1
+}

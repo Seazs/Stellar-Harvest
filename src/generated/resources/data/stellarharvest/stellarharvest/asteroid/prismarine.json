@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:prismarine",
+  "color": "#5DB8A6",
+  "output": "minecraft:prismarine_shard",
+  "shape": "gem",
+  "tier": 1
+}

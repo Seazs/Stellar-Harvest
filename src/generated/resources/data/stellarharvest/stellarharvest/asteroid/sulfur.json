@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/sulfur",
+  "color": "#E8DC4A",
+  "output": "#c:dusts/sulfur",
+  "shape": "dust",
+  "tier": 1
+}

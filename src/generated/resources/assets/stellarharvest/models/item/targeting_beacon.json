@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "stellarharvest:item/targeting_beacon_rock",
+      "predicate": {
+        "stellarharvest:shape": 0.1
+      }
+    },
+    {
+      "model": "stellarharvest:item/targeting_beacon_ingot",
+      "predicate": {
+        "stellarharvest:shape": 0.2
+      }
+    },
+    {
+      "model": "stellarharvest:item/targeting_beacon_gem",
+      "predicate": {
+        "stellarharvest:shape": 0.3
+      }
+    },
+    {
+      "model": "stellarharvest:item/targeting_beacon_dust",
+      "predicate": {
+        "stellarharvest:shape": 0.4
+      }
+    },
+    {
+      "model": "stellarharvest:item/targeting_beacon_mob",
+      "predicate": {
+        "stellarharvest:shape": 0.5
+      }
+    },
+    {
+      "model": "stellarharvest:item/targeting_beacon_star",
+      "predicate": {
+        "stellarharvest:shape": 0.6
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "stellarharvest:item/targeting_beacon",
+    "layer1": "stellarharvest:item/beacon_icon_rock"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/netherite",
+  "color": "#7A6A70",
+  "output": "#c:ingots/netherite",
+  "shape": "ingot",
+  "tier": 4
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stellarharvest:item/mining_drone_t4"
+  }
+}

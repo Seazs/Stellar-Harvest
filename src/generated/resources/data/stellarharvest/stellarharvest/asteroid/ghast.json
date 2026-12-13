@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:ghast_tear",
+  "color": "#E6F0F0",
+  "output": "minecraft:ghast_tear",
+  "shape": "mob",
+  "tier": 2
+}

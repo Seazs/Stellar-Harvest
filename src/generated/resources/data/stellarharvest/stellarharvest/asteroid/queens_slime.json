@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/queens_slime",
+  "color": "#3AB08C",
+  "output": "#c:ingots/queens_slime",
+  "shape": "ingot",
+  "tier": 3
+}

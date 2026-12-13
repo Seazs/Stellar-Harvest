@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:glowstone",
+  "color": "#FFD35C",
+  "output": "#c:dusts/glowstone",
+  "shape": "dust",
+  "tier": 1
+}

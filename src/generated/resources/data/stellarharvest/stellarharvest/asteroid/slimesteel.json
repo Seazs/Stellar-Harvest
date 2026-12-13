@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/slimesteel",
+  "color": "#6ED8CC",
+  "output": "#c:ingots/slimesteel",
+  "shape": "ingot",
+  "tier": 1
+}

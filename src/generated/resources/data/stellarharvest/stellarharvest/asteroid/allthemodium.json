@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/allthemodium",
+  "color": "#FCFC3D",
+  "output": "#c:ingots/allthemodium",
+  "shape": "ingot",
+  "tier": 5
+}

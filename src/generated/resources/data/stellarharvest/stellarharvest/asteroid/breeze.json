@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:breeze_rod",
+  "color": "#9FB0F0",
+  "output": "minecraft:breeze_rod",
+  "shape": "mob",
+  "tier": 2
+}

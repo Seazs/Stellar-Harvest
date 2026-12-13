@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:ingots/netherite"
+    },
+    "P": {
+      "item": "stellarharvest:mining_drone_t3"
+    },
+    "T": {
+      "item": "stellarharvest:thruster"
+    }
+  },
+  "pattern": [
+    "MMM",
+    "MPM",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:mining_drone_t4"
+  }
+}

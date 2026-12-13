@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/nickel",
+  "color": "#D9D5B0",
+  "output": "#c:ingots/nickel",
+  "shape": "ingot",
+  "tier": 2
+}

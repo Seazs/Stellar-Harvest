@@ -1,0 +1,7 @@
+{
+  "beacon_block": "twilightforest:ironwood_block",
+  "color": "#8C7A55",
+  "output": "twilightforest:ironwood_ingot",
+  "shape": "ingot",
+  "tier": 1
+}

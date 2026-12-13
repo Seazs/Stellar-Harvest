@@ -1,0 +1,7 @@
+{
+  "beacon_block": "enderio:end_steel_block",
+  "color": "#E0E0B0",
+  "output": "enderio:end_steel_ingot",
+  "shape": "ingot",
+  "tier": 3
+}

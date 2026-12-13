@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/iridium",
+  "color": "#E6E6F0",
+  "output": "#c:ingots/iridium",
+  "shape": "ingot",
+  "tier": 3
+}

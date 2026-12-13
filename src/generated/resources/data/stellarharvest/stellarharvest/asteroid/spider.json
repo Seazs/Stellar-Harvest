@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:string",
+  "color": "#6B5A4E",
+  "output": "minecraft:string",
+  "shape": "mob",
+  "tier": 1
+}

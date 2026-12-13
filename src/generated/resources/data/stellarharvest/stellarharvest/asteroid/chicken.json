@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:feather",
+  "color": "#F2F2F2",
+  "output": "minecraft:feather",
+  "shape": "mob",
+  "tier": 1
+}

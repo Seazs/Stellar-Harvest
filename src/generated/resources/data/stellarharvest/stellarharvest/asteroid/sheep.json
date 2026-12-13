@@ -1,0 +1,7 @@
+{
+  "beacon_block": "minecraft:white_wool",
+  "color": "#E9ECEC",
+  "output": "minecraft:white_wool",
+  "shape": "mob",
+  "tier": 1
+}

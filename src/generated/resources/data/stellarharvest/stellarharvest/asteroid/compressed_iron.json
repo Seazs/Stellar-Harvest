@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/compressed_iron",
+  "color": "#9AA0A6",
+  "output": "#c:ingots/compressed_iron",
+  "shape": "ingot",
+  "tier": 2
+}

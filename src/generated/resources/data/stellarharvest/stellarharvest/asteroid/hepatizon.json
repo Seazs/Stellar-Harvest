@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/hepatizon",
+  "color": "#5A4A7A",
+  "output": "#c:ingots/hepatizon",
+  "shape": "ingot",
+  "tier": 3
+}

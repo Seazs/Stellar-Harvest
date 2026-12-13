@@ -1,0 +1,7 @@
+{
+  "beacon_block": "enderio:redstone_alloy_block",
+  "color": "#C23A3A",
+  "output": "enderio:redstone_alloy_ingot",
+  "shape": "ingot",
+  "tier": 1
+}

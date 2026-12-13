@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/yellorium",
+  "color": "#D9E03A",
+  "output": "#c:ingots/yellorium",
+  "shape": "ingot",
+  "tier": 3
+}

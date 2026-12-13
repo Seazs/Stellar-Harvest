@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/graphite",
+  "color": "#6A6A6A",
+  "output": "#c:ingots/graphite",
+  "shape": "ingot",
+  "tier": 1
+}

@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/refined_glowstone",
+  "color": "#FFE27A",
+  "output": "#c:ingots/refined_glowstone",
+  "shape": "ingot",
+  "tier": 2
+}

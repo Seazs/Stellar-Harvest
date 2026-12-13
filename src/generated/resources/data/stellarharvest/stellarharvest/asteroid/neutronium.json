@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/neutronium",
+  "color": "#6E6E6E",
+  "output": "#c:ingots/neutronium",
+  "shape": "ingot",
+  "tier": 4
+}

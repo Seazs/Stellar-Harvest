@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stellarharvest:item/targeting_beacon",
+    "layer1": "stellarharvest:item/beacon_icon_gem"
+  }
+}

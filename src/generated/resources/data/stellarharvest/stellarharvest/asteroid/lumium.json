@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/lumium",
+  "color": "#FFF2A8",
+  "output": "#c:ingots/lumium",
+  "shape": "ingot",
+  "tier": 2
+}

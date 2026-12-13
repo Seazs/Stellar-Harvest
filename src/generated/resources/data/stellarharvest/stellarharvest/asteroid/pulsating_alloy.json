@@ -1,0 +1,7 @@
+{
+  "beacon_block": "enderio:pulsating_alloy_block",
+  "color": "#6CE0A0",
+  "output": "enderio:pulsating_alloy_ingot",
+  "shape": "ingot",
+  "tier": 2
+}

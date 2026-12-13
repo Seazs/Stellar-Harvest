@@ -1,0 +1,7 @@
+{
+  "beacon_block": "redstone_arsenal:flux_gem_block",
+  "color": "#F05A3A",
+  "output": "redstone_arsenal:flux_gem",
+  "shape": "gem",
+  "tier": 3
+}
