@@ -118,6 +118,7 @@ public class OrbitalReceiverBlockEntity extends OwnedBlockEntity {
         } else {
             lastRates = Map.of();
         }
+        setActiveState(active && lastRates.values().stream().anyMatch(rate -> rate > 0));
         setChanged();
     }
 

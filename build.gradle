@@ -128,6 +128,9 @@ dependencies {
     localRuntime "maven.modrinth:guideme:${guideme_version}"
     // JEI: browse recipes (targeting beacons, drones).
     // JEI API: optional plugin (com.stellarharvest.compat.jei), JEI is not required at runtime.
+    // Jade (optional integration: block tooltips)
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    localRuntime "maven.modrinth:jade:${jade_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"

@@ -1,5 +1,8 @@
 package com.stellarharvest.datagen;
 
+import com.stellarharvest.block.OwnedMachineBlock;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import com.stellarharvest.StellarHarvest;
 import com.stellarharvest.registry.ModBlocks;
 import net.minecraft.data.PackOutput;
@@ -15,22 +18,26 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
-        ModelFile launcher = models().cubeBottomTop("orbital_launcher",
-                tex("orbital_launcher_side"), tex("machine_bottom"), tex("orbital_launcher_top"));
-        simpleBlockWithItem(ModBlocks.ORBITAL_LAUNCHER.get(), launcher);
+        machine(ModBlocks.ORBITAL_LAUNCHER.get(), "orbital_launcher", true, true);
+        machine(ModBlocks.TARGETING_ARRAY.get(), "targeting_array", true, true);
+        machine(ModBlocks.ORBITAL_RECEIVER.get(), "orbital_receiver", true, true);
+        machine(ModBlocks.FLEET_TERMINAL.get(), "fleet_terminal", false, false);
+    }
 
-        ModelFile array = models().cubeBottomTop("targeting_array",
-                tex("targeting_array_side"), tex("machine_bottom"), tex("targeting_array_top"));
-        simpleBlockWithItem(ModBlocks.TARGETING_ARRAY.get(), array);
-
-        ModelFile receiver = models().cubeBottomTop("orbital_receiver",
-                tex("orbital_receiver_side"), tex("machine_bottom"), tex("orbital_receiver_top"));
-        simpleBlockWithItem(ModBlocks.ORBITAL_RECEIVER.get(), receiver);
-
-        ModelFile terminal = models().orientableWithBottom("fleet_terminal",
-                tex("fleet_terminal_side"), tex("fleet_terminal_front"), tex("machine_bottom"), tex("fleet_terminal_top"));
-        horizontalBlock(ModBlocks.FLEET_TERMINAL.get(), terminal);
-        simpleBlockItem(ModBlocks.FLEET_TERMINAL.get(), terminal);
+    /** Horizontal machine: front faces the player; front (and top) switch to their _on textures while active. */
+    private void machine(Block block, String name, boolean activeFront, boolean activeTop) {
+        ModelFile idle = models().orientableWithBottom(name,
+                tex(name + "_side"), tex(name + "_front"), tex("machine_bottom"), tex(name + "_top"));
+        ModelFile active = activeFront || activeTop
+                ? models().orientableWithBottom(name + "_on", tex(name + "_side"),
+                        tex(name + (activeFront ? "_front_on" : "_front")), tex("machine_bottom"),
+                        tex(name + (activeTop ? "_top_on" : "_top")))
+                : idle;
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(OwnedMachineBlock.ACTIVE) ? active : idle)
+                .rotationY(((int) state.getValue(OwnedMachineBlock.FACING).toYRot() + 180) % 360)
+                .build());
+        simpleBlockItem(block, idle);
     }
 
     private static ResourceLocation tex(String name) {

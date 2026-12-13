@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import com.stellarharvest.block.OwnedMachineBlock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -53,5 +54,14 @@ public abstract class OwnedBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         ownerName = tag.getString("OwnerName");
+    }
+
+    /** Shows the working state on the block (active textures), only touching the world when it changes. */
+    protected void setActiveState(boolean active) {
+        if (level == null || level.isClientSide) return;
+        BlockState state = getBlockState();
+        if (state.hasProperty(OwnedMachineBlock.ACTIVE) && state.getValue(OwnedMachineBlock.ACTIVE) != active) {
+            level.setBlock(worldPosition, state.setValue(OwnedMachineBlock.ACTIVE, active), 3);
+        }
     }
 }

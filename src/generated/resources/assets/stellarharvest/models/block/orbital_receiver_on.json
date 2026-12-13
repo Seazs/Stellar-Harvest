@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "stellarharvest:block/machine_bottom",
+    "front": "stellarharvest:block/orbital_receiver_front_on",
+    "side": "stellarharvest:block/orbital_receiver_side",
+    "top": "stellarharvest:block/orbital_receiver_top_on"
+  }
+}

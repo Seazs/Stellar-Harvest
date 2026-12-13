@@ -1,0 +1,43 @@
+# INACTIVE TEMPLATE — not in .github/workflows, so GitHub never runs it.
+# To enable: fill the project IDs, add CURSEFORGE_TOKEN / MODRINTH_TOKEN secrets,
+# then move this file to .github/workflows/release.yml (see CHECKLIST.md).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build runGameTestServer
+
+      - uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          curseforge-id: 000000            # TODO CurseForge project id
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          modrinth-id: XXXXXXXX            # TODO Modrinth project id
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+          files: build/libs/!(*-@(dev|sources|javadoc)).jar
+          name: Stellar Harvest ${{ github.ref_name }}
+          version: ${{ github.ref_name }}
+          version-type: alpha
+          changelog-file: CHANGELOG.md
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+          # check these CurseForge ids before enabling
+          dependencies: |
+            jei(optional){curseforge:238222}{modrinth:jei}
+            jade(optional){curseforge:324717}{modrinth:jade}

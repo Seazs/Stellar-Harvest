@@ -126,6 +126,11 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
     }
 
     public void serverTick(ServerLevel level) {
+        tickLaunch(level);
+        setActiveState(status == STATUS_CHARGING);
+    }
+
+    private void tickLaunch(ServerLevel level) {
         ItemStack stack = inventory.getStackInSlot(0);
         if (stack.isEmpty() || !accepts(stack)) {
             reset(STATUS_IDLE);
@@ -192,6 +197,15 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
      */
     private void refund(long amount) {
         progress -= energy.refund(Math.min(amount, progress));
+    }
+
+    /** FE needed by the item being charged (0 when idle). */
+    public long launchCost() {
+        return cost;
+    }
+
+    public int status() {
+        return status;
     }
 
     /** Charge accumulated for the current or next launch, in FE. */

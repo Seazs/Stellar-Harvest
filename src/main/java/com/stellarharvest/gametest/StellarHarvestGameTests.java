@@ -1,5 +1,6 @@
 package com.stellarharvest.gametest;
 
+import com.stellarharvest.block.OwnedMachineBlock;
 import com.stellarharvest.block.entity.TargetingArrayBlockEntity;
 import com.stellarharvest.StellarHarvest;
 import com.stellarharvest.asteroid.Asteroid;
@@ -60,6 +61,24 @@ public final class StellarHarvestGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(fleet.robots(1) == 1, "drone not launched");
             helper.assertTrue(launcher.inventory().getStackInSlot(0).isEmpty(), "drone not consumed");
+        });
+    }
+
+    @GameTest(template = EMPTY)
+    public static void launcherShowsActiveState(GameTestHelper helper) {
+        helper.setBlock(MACHINE, ModBlocks.ORBITAL_LAUNCHER.get());
+        OrbitalLauncherBlockEntity launcher = helper.getBlockEntity(MACHINE);
+        launcher.setOwner(UUID.randomUUID(), "test");
+        // not enough energy to finish: the launcher keeps charging, so it stays active
+        launcher.energy().receiveEnergy(1_000, false);
+        launcher.automationInventory().insertItem(0, new ItemStack(ModItems.drone(1)), false);
+        helper.runAfterDelay(5, () -> {
+            helper.assertBlockProperty(MACHINE, OwnedMachineBlock.ACTIVE, true);
+            launcher.inventory().setStackInSlot(0, ItemStack.EMPTY);
+            helper.runAfterDelay(5, () -> {
+                helper.assertBlockProperty(MACHINE, OwnedMachineBlock.ACTIVE, false);
+                helper.succeed();
+            });
         });
     }
 

@@ -83,6 +83,17 @@ public final class ModLanguageProvider {
             add("message.stellarharvest.receiver.energy", "Energy: %s / %s FE");
             add("message.stellarharvest.receiver.buffer", "Buffered items: %s");
             add("message.stellarharvest.receiver.rate", "Production: %s");
+
+            add("jade.stellarharvest.owner", "Owner: %s");
+            add("jade.stellarharvest.launching", "Launching %s: %s%%");
+            add("jade.stellarharvest.charge", "%s / %s FE");
+            add("jade.stellarharvest.receiver.active", "Active receiver");
+            add("jade.stellarharvest.receiver.inactive", "Inactive receiver (sneak + use to activate)");
+            add("jade.stellarharvest.receiver.rate", "Production: %s");
+            add("jade.stellarharvest.receiver.buffer", "Buffered: %s items");
+            add("config.jade.plugin_stellarharvest.owner", "Stellar Harvest: owner");
+            add("config.jade.plugin_stellarharvest.launcher", "Stellar Harvest: launch progress");
+            add("config.jade.plugin_stellarharvest.receiver", "Stellar Harvest: receiver");
         }
     }
 
@@ -159,6 +170,17 @@ public final class ModLanguageProvider {
             add("message.stellarharvest.receiver.energy", "Énergie : %s / %s FE");
             add("message.stellarharvest.receiver.buffer", "Items en tampon : %s");
             add("message.stellarharvest.receiver.rate", "Production : %s");
+
+            add("jade.stellarharvest.owner", "Propriétaire : %s");
+            add("jade.stellarharvest.launching", "Lancement de %s : %s %%");
+            add("jade.stellarharvest.charge", "%s / %s FE");
+            add("jade.stellarharvest.receiver.active", "Receveur actif");
+            add("jade.stellarharvest.receiver.inactive", "Receveur inactif (accroupi + clic pour l'activer)");
+            add("jade.stellarharvest.receiver.rate", "Production : %s");
+            add("jade.stellarharvest.receiver.buffer", "En tampon : %s items");
+            add("config.jade.plugin_stellarharvest.owner", "Stellar Harvest : propriétaire");
+            add("config.jade.plugin_stellarharvest.launcher", "Stellar Harvest : progression du lancement");
+            add("config.jade.plugin_stellarharvest.receiver", "Stellar Harvest : receveur");
         }
     }
 }

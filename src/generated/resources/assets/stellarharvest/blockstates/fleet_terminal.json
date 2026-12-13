@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=east": {
+    "active=false,facing=east": {
       "model": "stellarharvest:block/fleet_terminal",
       "y": 90
     },
-    "facing=north": {
+    "active=false,facing=north": {
       "model": "stellarharvest:block/fleet_terminal"
     },
-    "facing=south": {
+    "active=false,facing=south": {
       "model": "stellarharvest:block/fleet_terminal",
       "y": 180
     },
-    "facing=west": {
+    "active=false,facing=west": {
+      "model": "stellarharvest:block/fleet_terminal",
+      "y": 270
+    },
+    "active=true,facing=east": {
+      "model": "stellarharvest:block/fleet_terminal",
+      "y": 90
+    },
+    "active=true,facing=north": {
+      "model": "stellarharvest:block/fleet_terminal"
+    },
+    "active=true,facing=south": {
+      "model": "stellarharvest:block/fleet_terminal",
+      "y": 180
+    },
+    "active=true,facing=west": {
       "model": "stellarharvest:block/fleet_terminal",
       "y": 270
     }

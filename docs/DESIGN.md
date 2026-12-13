@@ -1,103 +1,148 @@
 # Design
 
+Source of truth for gameplay decisions. Every decision the author validates is recorded here.
+
 ## Vision
-Inspiré de Dyson Sphere Project, mais on extrait des **minerais d'astéroïdes** au lieu d'énergie solaire.
-Objectif d'équilibrage : une génération de ressources **capable de dépasser les meilleurs générateurs d'ATM10** une fois qu'on a envoyé assez de robots (investissement late-game massif).
+Space-based resource harvesting: instead of collecting energy from a star, players mine **ores from asteroids**.
+Balance goal: once a player has launched enough drones, the mod should be able to **outproduce the best
+generators in ATM10**. That only happens after a massive late-game investment.
 
-## Décisions validées (2026-12-13)
-1. **Un astéroïde par type de ressource.**
-2. **Débloquer un astéroïde** : on fabrique une **balise de ciblage** avec le matériau qu'on veut automatiser, et on la lance. Une fois par ressource (et par équipe).
-3. **Accélérer avec une flotte de robots** de minage envoyés en orbite : plus on en envoie, plus l'extraction est rapide.
-4. **Affectation explicite de la flotte** (2026-12-13, remplace les poids) : pour chaque tier de robot, on choisit combien de robots travaillent sur chaque astéroïde débloqué (onglets par tier dans le terminal, boutons ±1/±10/±100, Auto, Vider). Les robots non affectés sont **libres** et ne minent rien. Un robot ne peut être affecté qu'à un astéroïde de tier ≤ au sien.
-5. **Rendements décroissants sans plafond** : vitesse d'un astéroïde ≈ (puissance des robots affectés)^0,9 (exposant configurable, jusqu'à 2 pour récompenser les grosses flottes).
-6. **Tiers de ressources** : chaque ressource a un tier (voir tableau).
-7. **Tiers de robots** : un robot de tier N peut miner les ressources de tier ≤ N. Puissance ×3 à ×4 par tier ; un robot de tier élevé mine aussi plus vite les ressources de tier inférieur.
-8. **Difficulté des crafts** (balises et robots) proportionnelle au tier.
-9. **Trois blocs** :
-   - **Lanceur** (FE) : lance balises et robots. Coût FE par lancement qui scale avec le tier ; **pas d'amélioration de lanceur nécessaire**, le coût FE suffit. v1 : bloc simple ; multibloc plus tard.
-   - **Terminal de flotte** : petit bloc avec une interface dédiée pour voir et gérer la flotte (astéroïdes débloqués, robots par tier, répartition, débit).
-   - **Receveur** (FE) : **un seul receveur pour toute la production** du propriétaire ; on transfère ensuite où on veut (pipes, AE2, RS…).
-10. **Haut débit** : tampon virtuel, calculs par cycle (pas à chaque tick).
-    - Le tampon (items livrés + production en attente d'énergie) est **stocké en orbite, avec la flotte**, pas dans le bloc : casser le receveur ne perd rien, un nouveau receveur actif y redonne accès (2026-12-13).
-    - Lanceur : retirer l'objet en cours de charge **rend l'énergie** au lanceur (surplus au-delà de la capacité gardé en réserve pour le prochain lancement).
-11. **Robots permanents** une fois en orbite.
-12. **Ressource produite = la forme utilisée dans la majorité des crafts** : lingots, gemmes, poudre de redstone, charbon, **lingot de netherite** directement, etc.
+## Core rules (validated 2026-12-13)
+1. **One asteroid per resource type.**
+2. **Unlocking an asteroid**: craft a **targeting beacon** from the material to automate and install it in the
+   Targeting Array. This is done once per resource, and later once per team.
+3. **Drone fleet**: permanent mining drones are launched into orbit. More drones mine faster.
+4. **Explicit fleet assignment** (replaced the earlier weight system): for each drone tier, the player picks how
+   many drones work on each unlocked asteroid. The terminal has one tab per tier, ±1/±10/±100 buttons, Auto
+   and Clear. Unassigned drones are **idle** and mine nothing. A drone can only work on an asteroid of its own
+   tier or lower.
+5. **Diminishing returns, no cap**: an asteroid's speed ≈ (power of its assigned drones)^0.9. The exponent is
+   configurable, up to 2 to reward huge fleets.
+6. **Resource tiers**: every resource has a tier (see table below).
+7. **Drone tiers**: a tier N drone mines resources of tier ≤ N. Power is ×4 per tier, so a high-tier drone also
+   mines lower-tier resources faster.
+8. **Crafting difficulty** (beacons and drones) scales with tier.
+9. **Four blocks**:
+   - **Orbital Launcher** (FE): launches drones only. The FE cost per launch scales with tier, and the launcher
+     itself needs no upgrades. It is a simple block in v1, with a multiblock planned for later.
+   - **Targeting Array** (FE): installs beacons (see "Beacons and capacity").
+   - **Fleet Terminal**: a small block with a dedicated screen to view and manage the fleet: unlocked asteroids,
+     drones per tier, assignment and throughput.
+   - **Orbital Receiver** (FE): **a single receiver collects all of an owner's production**. Players then move
+     the items wherever they want with pipes, AE2, RS and so on.
+10. **High throughput**: a virtual buffer, computed per cycle rather than every tick.
+    - The buffer (delivered items plus production waiting for energy) is **stored in orbit with the fleet**, not
+      in the block. Breaking the receiver loses nothing, and a new active receiver gets access to the buffer.
+    - Launcher and array: removing the item being charged **refunds the energy**. Any surplus beyond the
+      energy capacity is banked for the next launch.
+11. **Drones are permanent** once in orbit.
+12. **Output = the form most recipes use**: ingots, gems, redstone dust, coal, **netherite ingots** directly, etc.
 
-## Progression par équipe
-Décisions :
-- La flotte **reste à l'équipe** quand un joueur la quitte.
-- Fusion d'équipes : on **additionne** les flottes.
-- La production **continue** quand l'équipe est hors ligne, tant que le receveur est chargé (comme les autres générateurs : chunk chargé via FTB Chunks). Pas de rattrapage hors chargement.
+## Beacons and capacity (2026-12-13)
+- The **Targeting Array** (4th block) takes beacons, and can be automated. It charges FE (the launch cost of the
+  asteroid's tier), then **consumes** the beacon. Removing the beacon before it finishes refunds the energy.
+- The first beacon on an asteroid unlocks it. **Each beacon adds room for 64 drones** of any tier (config
+  `robotsPerBeacon`). Capacity is permanent.
+- The Orbital Launcher only accepts drones.
+- Producing more takes more beacons (capacity) **and** higher-tier drones (power per drone), so players have to
+  grow both.
+- Assignment is capped by capacity. Drones above the cap (after a config change, or in an old world) are
+  unassigned, starting with the lowest tiers. In old worlds, each unlocked asteroid counts as 1 beacon.
 
-Plan de livraison : **v1 par joueur**, données indexées par un « ID de propriétaire » abstrait → la **mise à jour équipes** (FTB Teams, optionnel) ne fera que changer la source de cet ID.
+## Team progression
+Decisions:
+- The fleet **stays with the team** when a player leaves.
+- When teams merge, their fleets are **added together**.
+- Production **continues while the team is offline**, as long as the receiver is loaded and powered, like
+  other generators (chunk loaded through FTB Chunks). There is no catch-up for time spent unloaded.
 
-## Énergie
-- **Lanceur** : coût **par lancement**, payé avant le départ (charge progressive). Coût = base × 4^tier (balise ou robot). Ex. tier 1 ≈ 50 k FE, tier 6 ≈ 50 M FE.
-- **Receveur** : coût **par item reçu**, selon le tier de la ressource (ex. 50 FE × 2^(tier-1) par item). Grosse flotte ⇒ grosse centrale requise. Sans assez d'énergie, le débit est bridé (la production attend dans le tampon, plafonné).
-- Toutes les valeurs en config serveur.
+Delivery plan: **v1 is per player**, with data keyed by an abstract "owner ID" (`Owners`). The **teams update**
+(optional FTB Teams) will only change where that ID comes from.
+
+## Energy
+- **Launcher / array**: paid **per launch**, charged up before departure.
+  Cost = 50 k FE × 4^(tier − 1): tier 1 = 50 k FE, tier 6 ≈ 51 M FE.
+- **Receiver**: paid **per item received**, based on the resource tier: 50 FE × 2^(tier − 1) per item.
+  A big fleet needs a big power plant. Without enough energy, throughput is throttled: production waits in the
+  buffer, and that buffer is capped.
+- Every value is in the server config.
 
 ## Tiers
-**6 tiers**, comme Mystical Agriculture dans ATM10 (Inferium → Supremium + Insanium d'Agradditions).
+**6 tiers**, matching Mystical Agriculture in ATM10 (Inferium → Supremium, plus Insanium from Agradditions).
 
-| Tier | Matériau du robot | Ressources (v1) |
+| Tier | Drone material | Example resources |
 |---|---|---|
-| 1 | fer | charbon, fer, cuivre, étain, zinc, aluminium, quartz, redstone, lapis |
-| 2 | or | or, plomb, nickel, argent, osmium, uranium |
-| 3 | diamant | diamant, émeraude, certus, fluorite, platine, iridium |
-| 4 | netherite | netherite |
+| 1 | iron | coal, iron, copper, tin, zinc, aluminum, quartz, redstone, silver, lead, skeleton |
+| 2 | gold | gold, lapis, nickel, osmium, uranium, steel, blaze, enderman |
+| 3 | diamond | diamond, emerald, platinum, iridium, enderium, uraninite |
+| 4 | netherite | netherite, nether star, neutronium, awakened draconium |
 | 5 | allthemodium | allthemodium, vibranium |
-| 6 | unobtainium + étoile du Nether | unobtainium |
+| 6 | unobtainium + nether star | unobtainium |
 
-Liste et tiers définis par **datapack** (`data/<ns>/stellarharvest/asteroid/*.json`), modifiables par les packmakers.
+The list and the tiers are defined by **datapack** (`data/<ns>/stellarharvest/asteroid/*.json`), so packmakers
+can change them.
 
-## Compatibilité hors ATM10
-- Chaque astéroïde référence sa ressource par **tag commun** (`#c:ingots/osmium`…). Si le tag est vide (mod absent), l'astéroïde est simplement **masqué**.
-- Si plusieurs items sont dans le tag, priorité aux namespaces listés en config (minecraft, alltheores…).
-- Robots tiers 5 et 6 : recette de repli (blocs de netherite + étoile du Nether) quand allthemodium/unobtainium n'existent pas.
+## Asteroid list (2026-12-13)
+- Covers the farmable resources of **Mystical Agriculture + Agradditions**, plus ATM10's additions (azure silver,
+  crimson iron, black quartz, xychorium, kivi, darkstone, …): about 140 asteroids. Asteroids whose item doesn't
+  exist in the instance are hidden.
+- Tier mapping: MA 1-3 → 1, MA 4 → 2, MA 5 → 3, netherite and MA 6 → 4, Allthemodium/Vibranium → 5,
+  Unobtainium → 6.
+- Mobs: the asteroid produces the mob's main drop (zombie → rotten flesh, skeleton → bone, enderman → pearl…).
+- Excluded: MA-specific essences (inferium, soulium, elementals, experience) and crops with ambiguous or multiple
+  outputs (nature, dye, coral, mystical flower, entro, sky steel, unexplored wood, dragon egg).
 
-## Recettes
-- **Balise de ciblage** : **au moins 4 blocs de stockage de la ressource** visée (tag `c:storage_blocks/<ressource>`). Proposition : 4 blocs aux coins + 4 matériaux du tier sur les côtés + un **noyau de ciblage** (composant commun) au centre.
-  - Un seul item « balise », la ressource ciblée est stockée dedans → une recette générique qui marche pour toute ressource ajoutée par datapack.
-  - Ressource sans bloc de stockage : ingrédient de remplacement défini dans le datapack.
-- **Robots** : le matériau principal dépend du tier (tableau ci-dessus) + composants communs (circuits, propulseur…). Recettes en JSON, modifiables (KubeJS).
+## Off-ATM10 compatibility
+- Each asteroid references its resource by **common tag** (`#c:ingots/osmium`…). If the tag is empty because the
+  mod is missing, the asteroid is simply **hidden**.
+- When several items share a tag, the namespaces listed in the common config win (minecraft, alltheores…).
+- Tier 5 and 6 drones have fallback recipes (netherite blocks + nether stars) when allthemodium or unobtainium
+  don't exist.
 
-## Multibloc du lanceur (plus tard)
-- Un **contrôleur** + une structure fixe de blocs de carcasse, vérifiée par le contrôleur.
-- Énergie et items entrent par des **ports**.
-- Rendu « formé » et animation de lancement dans une mise à jour ultérieure.
+## Recipes
+- **Targeting beacon**: 4 storage blocks of the target resource in the corners, 4 tier materials on the edges and
+  a **Targeting Core** in the center.
+  - There is a single beacon item, and the targeted resource is stored inside it. Recipes are generated per
+    asteroid and are plain JSON.
+  - Resources without a storage block: the recipe falls back to the resource itself.
+- **Drones**: tier N = 5 tier-N materials around the tier N−1 drone, on two thrusters. Tier 1 uses a Targeting
+  Core in the center. Recipes are JSON and can be changed with KubeJS.
 
-## Valeurs par défaut v1 (config serveur `stellarharvest-server.toml`)
-- Vitesse d'un astéroïde : 0,01 item/s × puissance^0,9 / 2^(tier ressource − 1), où puissance = Σ robots affectés × 4^(tier robot − 1).
-  Nerf validé le 2026-12-13 (avant : 0,05 × puissance^0,8), puis léger buff ×2 le même jour (0,005 → 0,01) avec l'arrivée de la capacité par balise.
-  Repères (fer, robots T1) : 64 (1 balise) → 0,42/s · 100 → 0,63/s · 1 000 → 5/s · 10 000 → 40/s.
-  Ex. 100 robots T1 sur le fer ≈ 2 lingots/s ; 1000 robots T6 répartis → milliers d'items/s.
-- Lancement : 50 k FE × 4^(tier − 1) (T6 ≈ 51 M FE). Receveur : 50 FE × 2^(tier − 1) par item.
-- Receveur : un seul actif par joueur (le dernier posé, ou accroupi + clic) ; pousse jusqu'à 64 stacks/s dans les inventaires adjacents, et s'extrait par tuyau/AE2.
+## Visual identity (2026-12-13)
+- Target style: **AE2 / Refined Storage**, with light gray casings, colored accents, readable silhouettes, and
+  no black outlines or noise.
+- Beacon: "cell" design (gray casing, window colored per resource) with an icon per family: ingot, gem, dust,
+  rock, mob, star. These come from the `shape` and `color` fields of the asteroid JSON. No enchantment glint,
+  because it hid the colors.
+- Drone: "rocket" design with a drill head, colored per tier.
 
-## Périmètre v1 — implémenté (2026-12-13)
-- Lanceur, terminal de flotte, receveur : **blocs simples**.
-- Balise de ciblage (item unique paramétré par ressource), noyau de ciblage.
-- Robots tiers 1 à 6.
-- Liste ressources/tiers par datapack, valeurs en config serveur.
-- Progression par joueur (prête pour les équipes).
-- Hors v1 : multibloc, équipes FTB Teams, animations, intégrations JEI/Jade.
+## Default values (server config `stellarharvest-server.toml`)
+- Asteroid speed: 0.01 items/s × power^0.9 / 2^(resource tier − 1), where
+  power = Σ assigned drones × 4^(drone tier − 1).
+  History: nerfed on 2026-12-13 (was 0.05 × power^0.8), then buffed ×2 the same day (0.005 → 0.01) when beacon
+  capacity was added.
+  Reference points (iron, tier 1 drones): 64 (1 beacon) → 0.42/s · 640 → 3.4/s. With 64 tier 6 drones: 216/s on
+  iron, 6.8/s on unobtainium.
+- Launch / install: 50 k FE × 4^(tier − 1). Receiver: 50 FE × 2^(tier − 1) per item.
+- Receiver: one active receiver per player (the last one placed, or the one sneak-used). It pushes up to 64
+  stacks/s into adjacent inventories and can be extracted from by pipes or AE2.
 
-## Questions ouvertes
-- [ ] Matériau du robot tier 6 (doit être au moins aussi rare que vibranium/unobtainium ?).
-- [ ] Composants communs des robots et du noyau de ciblage.
+## v1 scope — implemented
+- Launcher, targeting array, fleet terminal, receiver: **simple blocks**.
+- Targeting beacon (a single item parameterized by resource), targeting core, thruster.
+- Drones tiers 1 to 6.
+- Resource list and tiers by datapack, values in the server config.
+- Per-player progression (ready for teams).
+- JEI: info pages for every block, drone and beacon. Jade: owner, launch progress, receiver state.
+- Machines face the player (front texture) and switch to "active" textures while working (launcher/array charging,
+  receiver producing).
+- Not in v1: multiblock, FTB Teams, animations, in-game guide (GuideME, planned together with the multiblock).
 
-## Liste des astéroïdes (2026-12-13)
-- Reprend les ressources cultivables de **Mystical Agriculture + Agradditions** (et les ajouts d'ATM10 : azure silver, crimson iron, black quartz, xychorium, kivi, darkstone…), ~140 astéroïdes ; ceux dont l'item n'existe pas dans l'instance sont masqués.
-- Correspondance des tiers : MA 1-3 → 1, MA 4 → 2, MA 5 → 3, netherite et MA 6 → 4, Allthemodium/Vibranium → 5, Unobtainium → 6.
-- Mobs : un astéroïde produit le drop principal du mob (zombie → chair putréfiée, squelette → os, enderman → perle…).
-- Exclus : essences propres à MA (inferium, soulium, élémentaires, expérience) et cultures à sorties multiples ambiguës (nature, teinture, corail, fleur mystique, entro, sky steel, bois inexploré, œuf de dragon).
-- Balise : recette avec 4 blocs de stockage ; si le tag de bloc est vide, recette de repli avec la ressource elle-même.
-- Icône de balise : cadre commun + forme par famille (lingot, gemme, poussière, roche, mob, étoile) teintée de la couleur de la ressource (champs `shape` / `color` du JSON d'astéroïde).
+## Multiblock launcher (later)
+- A **controller** plus a fixed structure of casing blocks, validated by the controller.
+- Energy and items enter through **ports**.
+- "Formed" rendering and a launch animation in a later update.
 
-## Balises et capacité (2026-12-13)
-- 4e bloc **Baie de ciblage** (Targeting Array) : on y insère les balises (automatisable). Elle se charge en FE (coût de lancement du tier de l'astéroïde) puis **consomme** la balise ; retirer la balise avant la fin rend l'énergie.
-- La première balise d'un astéroïde le débloque ; **chaque balise ajoute 64 robots de capacité** (tous tiers confondus, config `robotsPerBeacon`). La capacité est définitive.
-- Le lanceur orbital n'accepte plus que les drones.
-- Pour produire plus : plus de balises (capacité) **et** des robots de tier plus élevé (puissance par robot) → il faut faire monter les deux.
-- Affectation plafonnée à la capacité ; les robots au-delà (changement de config, anciens mondes) sont désaffectés en commençant par les tiers les plus faibles. Anciens mondes : chaque astéroïde débloqué compte pour 1 balise.
-- Textures retenues : balise « cellule » (boîtier gris, fenêtre colorée par ressource), drone « fusée » à tête de foreuse. Style visé : AE2 / Refined Storage.
+## Open questions
+- [ ] Tier 6 drone material: should it be at least as rare as vibranium/unobtainium?
+- [ ] Shared components for drones and the targeting core.

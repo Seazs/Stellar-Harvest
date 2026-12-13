@@ -1,29 +1,162 @@
-# Stellar Harvest (nom provisoire)
+<p align="center"><img src="docs/publishing/logo.png" width="160" alt="Stellar Harvest logo"></p>
 
-Mod Minecraft de génération de ressources inspiré de *Dyson Sphere Project* :
-au lieu d'extraire de l'énergie du soleil, on lance des satellites et des beams
-pour extraire des **ressources**.
+# Stellar Harvest
 
-## Cible
-- Minecraft **1.21.1** / **NeoForge 21.1.x** (comme le modpack **All The Mods 10**)
-- Java **21** (Gradle le télécharge automatiquement via la toolchain)
-- Distribution : **CurseForge**
+[![Build](https://github.com/Seazs/Stellar-Harvest/actions/workflows/build.yml/badge.svg)](https://github.com/Seazs/Stellar-Harvest/actions/workflows/build.yml)
+![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-62B47A)
+![NeoForge 21.1.x](https://img.shields.io/badge/NeoForge-21.1.x-E68C37)
+![Java 21](https://img.shields.io/badge/Java-21-5382A1)
+![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-lightgrey)
 
-## Commandes
-| Commande | Effet |
-|---|---|
-| `./gradlew build` | Compile le jar dans `build/libs/` |
-| `./gradlew runClient` | Lance un client de dev |
-| `./gradlew runServer` | Lance un serveur de dev |
-| `./gradlew runData` | Génère les données (recettes, modèles…) dans `src/generated/` |
+**Mine the asteroid belt for resources.** Stellar Harvest is a late-game resource generation mod for
+NeoForge. You lock onto asteroids with targeting beacons and send fleets of permanent mining drones into
+orbit. The ores they mine arrive at an orbital receiver on the ground. Small fleets are cheap but slow.
+Huge fleets of high-tier drones can outproduce anything else in a modpack, if your power grid can keep up.
 
-## Structure
-- `src/main/java/com/stellarharvest/` — code du mod
-- `src/main/resources/assets/stellarharvest/` — textures, modèles, langues
-- `src/main/resources/data/stellarharvest/` — recettes, tags, loot tables
-- `src/main/templates/META-INF/neoforge.mods.toml` — métadonnées (rempli depuis `gradle.properties`)
-- `docs/` — notes de design et compatibilité ATM10
+Built for **All The Mods 10** and works with any 1.21.1 NeoForge pack: every resource is resolved through
+common `c:` tags, and asteroids for mods you don't have are hidden.
 
-## Renommer le mod
-Changer `mod_id`, `mod_name`, `mod_group_id` dans `gradle.properties`, la constante
-`MOD_ID` et le package Java, et le dossier `assets/<mod_id>`.
+> Status: early development (0.1.x). Textures are placeholders, and balance values may still change between
+> versions.
+
+---
+
+## Features
+
+- **~140 asteroids**, one per resource, covering Mystical Agriculture's resource list: vanilla ores, modded
+  metals and gems, mob drops, and Allthemodium, Vibranium and Unobtainium.
+- **6 drone tiers**, from Iron to Unobtainium. Each tier is 4× stronger than the last and can mine resources
+  of its own tier and below.
+- **Beacon-based capacity**: each targeting beacon installed on an asteroid gives it room for 64 more drones,
+  so you have to grow beacons and drones together.
+- **One receiver for your whole fleet**: production lands in one block, ready for pipes, AE2 or Refined
+  Storage. The buffer is kept in orbit, so breaking the receiver loses nothing.
+- **Fleet terminal**: assign drones to asteroids per tier, auto-balance them, and see live throughput.
+- **Powered by FE**: launches and deliveries consume Forge Energy, which makes big fleets a real power sink.
+- **Fully automatable**: the launcher, array and receiver take FE and items from any side (pipes, AE2, RS).
+- **Packmaker friendly**: asteroids are a datapack registry, recipes are plain JSON (KubeJS-ready) and every
+  balance value is in the server config.
+- **JEI & Jade integration**: info pages for every block, drone and beacon, and tooltips showing launch progress,
+  receiver state and production.
+
+## Getting started
+
+1. **Craft a Targeting Core** from a compass, glass and redstone. Almost everything uses it.
+2. **Build the four machines**:
+
+   | Block | Role |
+   |---|---|
+   | **Targeting Array** | Installs targeting beacons. The first beacon unlocks an asteroid, and every beacon adds drone capacity. |
+   | **Orbital Launcher** | Launches mining drones into your orbital fleet. |
+   | **Orbital Receiver** | Receives everything your fleet mines and pushes it into adjacent inventories. Uses FE per item. |
+   | **Fleet Terminal** | Opens the fleet overview to assign drones to asteroids. |
+
+3. **Craft a targeting beacon** for the resource you want: 4 storage blocks of that resource, 4 tier
+   materials and a Targeting Core. Feed the beacon and FE to the Targeting Array.
+4. **Craft mining drones**: tier 1 uses iron, thrusters and a Targeting Core. Each higher tier wraps the
+   previous drone in the next tier's material. Feed them and FE to the Orbital Launcher.
+5. **Assign drones** in the Fleet Terminal. Click **+/−** to add or remove drones (Shift ×10, Ctrl ×100,
+   right-click for all or none), or press **Auto**.
+6. **Power the receiver** and pipe its output wherever you want.
+
+Your fleet is tied to you, not to a block: you can move, break or rebuild any machine without losing
+progress. Only one receiver is active per player: the last one you placed, or the one you sneak-use.
+
+## Progression
+
+| Tier | Drone material | Example resources | Launch / install cost | Receiver cost per item |
+|---|---|---|---|---|
+| 1 | Iron | coal, iron, copper, silver, redstone, certus quartz, zombie | 50 k FE | 50 FE |
+| 2 | Gold | gold, lapis, nickel, osmium, uranium, blaze, enderman | 200 k FE | 100 FE |
+| 3 | Diamond | diamond, emerald, platinum, iridium, uraninite | 800 k FE | 200 FE |
+| 4 | Netherite | netherite, nether star, neutronium, nitro crystal | 3.2 M FE | 400 FE |
+| 5 | Allthemodium | allthemodium, vibranium | 12.8 M FE | 800 FE |
+| 6 | Unobtainium + Nether Star | unobtainium | 51.2 M FE | 1.6 k FE |
+
+On packs without Allthemodium or Unobtainium, tier 5 and 6 drones fall back to recipes that use netherite
+blocks and nether stars.
+
+### Mining speed
+
+`items/s = 0.01 × power^0.9 / 2^(resource tier − 1)`, where `power = Σ drones × 4^(drone tier − 1)`.
+
+| Fleet on one asteroid | Iron (tier 1) | Unobtainium (tier 6) |
+|---|---|---|
+| 64 tier 1 drones (1 beacon) | 0.42 /s | — |
+| 640 tier 1 drones (10 beacons) | 3.4 /s | — |
+| 64 tier 6 drones (1 beacon) | 216 /s | 6.8 /s |
+| 640 tier 6 drones (10 beacons) | 1,717 /s | 54 /s |
+
+You get diminishing returns per asteroid but no hard cap. Every value can be changed in the config.
+
+## Configuration
+
+`config/stellarharvest-server.toml` (per world, synced to clients):
+
+| Option | Default | Effect |
+|---|---|---|
+| `mining.baseRate` | `0.01` | Items/s of one tier 1 drone on a tier 1 asteroid |
+| `mining.fleetExponent` | `0.9` | < 1 diminishing returns, 1 linear, > 1 rewards big fleets |
+| `mining.robotPowerMultiplier` | `4.0` | Power gained per drone tier |
+| `mining.resourceTierSlowdown` | `2.0` | Speed divisor per resource tier |
+| `mining.robotsPerBeacon` | `64` | Drone capacity added by each installed beacon |
+| `launcher.baseLaunchCost` | `50000` | FE to launch a tier 1 drone or install a tier 1 beacon |
+| `launcher.launchCostMultiplier` | `4.0` | Cost multiplier per tier |
+| `receiver.energyPerItem` | `50` | FE per tier 1 item received |
+| `receiver.exportStacksPerSecond` | `64` | Stacks pushed into adjacent inventories per second |
+
+`config/stellarharvest-common.toml` has `preferredNamespaces`: when a tag contains several items, the first
+matching namespace wins (default: `minecraft`, `alltheores`, `allthemodium`, `mekanism`, `thermal`, …).
+
+## For modpack makers
+
+Asteroids are a datapack registry. Add or override them at
+`data/<namespace>/stellarharvest/asteroid/<name>.json`:
+
+```json
+{
+  "output": "#c:ingots/iron",
+  "tier": 1,
+  "beacon_block": "#c:storage_blocks/iron",
+  "shape": "ingot",
+  "color": "#D8D8D8"
+}
+```
+
+- `output`: an item id or `#tag`. If nothing matches, the asteroid is hidden.
+- `beacon_block`: the beacon's corner ingredient. Built-in beacon recipes fall back to the output item when
+  the tag is empty.
+- `shape` (`rock`, `ingot`, `gem`, `dust`, `mob`, `star`) and `color` only change the beacon icon.
+
+Beacon recipes live under `data/stellarharvest/recipe/targeting_beacon/` and are regular shaped recipes, so
+you can replace them with a datapack or KubeJS.
+
+## Compatibility
+
+- **Energy**: any FE source (Powah, Flux Networks, Mekanism, …) through NeoForge's energy capability.
+- **Items**: hoppers, pipes, AE2 and Refined Storage through NeoForge's item handler capability.
+- **JEI**: recipes plus info pages for all content.
+- **Jade**: owner, launch progress, receiver state, production and buffer.
+- Only tested with All The Mods 10 so far (NeoForge 21.1.265).
+
+## Building from source
+
+```sh
+./gradlew build              # jar in build/libs/
+./gradlew runClient          # dev client
+./gradlew runData            # regenerate recipes, models, lang and built-in asteroids
+./gradlew runGameTestServer  # automated in-game tests
+```
+
+Requires JDK 21 (Gradle downloads it through the toolchain if needed). See [CHANGELOG.md](CHANGELOG.md) for
+changes. Design notes are in
+[docs/DESIGN.md](docs/DESIGN.md), and modpack integration notes are in
+[docs/ATM10_COMPAT.md](docs/ATM10_COMPAT.md).
+
+## Credits & license
+
+- Gameplay loosely inspired by the idea of space-based resource harvesting in *Dyson Sphere Program*. No
+  assets or code are taken from it, and this mod is not affiliated with it.
+- Asteroid list based on the resources of *Mystical Agriculture* and *Mystical Agradditions* by
+  BlakeBr0, used for compatibility only.
+- License: All Rights Reserved (for now).
