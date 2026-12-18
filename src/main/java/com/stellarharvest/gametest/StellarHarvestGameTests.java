@@ -23,6 +23,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -44,8 +45,10 @@ public final class StellarHarvestGameTests {
         helper.assertTrue(AsteroidResolver.outputStack(iron).is(Items.IRON_INGOT), "iron asteroid should produce iron ingots");
         helper.assertTrue(AsteroidResolver.outputStack(coal).is(Items.COAL), "coal asteroid should produce coal");
         Asteroid unobtainium = registry.get(StellarHarvest.id("unobtainium"));
-        helper.assertTrue(unobtainium != null && !AsteroidResolver.isAvailable(unobtainium),
-                "unobtainium must be hidden without its mod");
+        // visible exactly when the mod providing it is installed (Allthemodium is in the dev runtime)
+        helper.assertTrue(unobtainium != null
+                        && AsteroidResolver.isAvailable(unobtainium) == ModList.get().isLoaded("allthemodium"),
+                "unobtainium must be shown only when its mod is installed");
         helper.succeed();
     }
 
@@ -90,7 +93,7 @@ public final class StellarHarvestGameTests {
         array.setOwner(owner, "test");
         array.inventory().setStackInSlot(0,
                 ModItems.TARGETING_BEACON.get().forTarget(StellarHarvest.id("iron")).copyWithCount(2));
-        array.energy().receiveEnergy(1_000_000, false);
+        for (int i = 0; i < 10; i++) array.energy().receiveEnergy(1_000_000, false); // 2 beacons of iron's tier
         Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
         helper.succeedWhen(() -> {
             helper.assertTrue(fleet.beacons(StellarHarvest.id("iron")) == 2, "both beacons should be installed");
@@ -140,8 +143,8 @@ public final class StellarHarvestGameTests {
         OrbitalData data = OrbitalData.get(helper.getLevel().getServer());
         Fleet fleet = data.fleet(owner);
         fleet.addBeacons(StellarHarvest.id("iron"), 16);
-        fleet.addRobots(1, 1000);
-        fleet.setAssigned(StellarHarvest.id("iron"), 1, 1000);
+        fleet.addRobots(3, 1000);
+        fleet.setAssigned(StellarHarvest.id("iron"), 3, 1000);
 
         helper.setBlock(MACHINE, ModBlocks.ORBITAL_RECEIVER.get());
         OrbitalReceiverBlockEntity receiver = helper.getBlockEntity(MACHINE);
@@ -177,6 +180,23 @@ public final class StellarHarvestGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void overtierPowerIsReduced(GameTestHelper helper) {
+        Registry<Asteroid> registry = helper.getLevel().registryAccess().registryOrThrow(ModRegistries.ASTEROID);
+        ResourceLocation iron = StellarHarvest.id("iron");
+        // a tier 6 robot beats a tier 1 robot on iron, but by far less than on its own tier
+        helper.assertTrue(FleetMath.robotPower(6, 1) > FleetMath.robotPower(1, 1), "higher tier should still help");
+        helper.assertTrue(FleetMath.robotPower(6, 1) < FleetMath.robotPower(6, 6), "overtier bonus should be smaller");
+        helper.assertTrue(FleetMath.robotPower(3, 3) == FleetMath.robotPower(3), "matched tier keeps full power");
+        Fleet fleet = new Fleet();
+        fleet.unlock(iron);
+        fleet.addRobots(6, 1);
+        fleet.setAssigned(iron, 6, 1);
+        helper.assertTrue(FleetMath.power(fleet, iron, registry.get(iron)) == FleetMath.robotPower(6, registry.get(iron).tier()),
+                "asteroid power should use the asteroid's tier");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void assignmentDrivesRates(GameTestHelper helper) {
         Registry<Asteroid> registry = helper.getLevel().registryAccess().registryOrThrow(ModRegistries.ASTEROID);
         ResourceLocation iron = StellarHarvest.id("iron");
@@ -203,14 +223,40 @@ public final class StellarHarvestGameTests {
         rates = FleetMath.rates(fleet, registry);
         helper.assertTrue(rates.get(coal) > rates.get(iron), "coal (6 robots) should beat iron (4 robots)");
 
-        FleetMath.autoAssign(fleet, registry, 1);
-        helper.assertTrue(fleet.assigned(diamond, 1) == 0, "tier 1 robots cannot mine tier 3 diamond");
-
+        // auto-assign fills the robots' own tier first (iron is tier 3), never the higher diamond while room is left
         fleet.addRobots(3, 3);
         FleetMath.autoAssign(fleet, registry, 3);
-        helper.assertTrue(fleet.free(3) == 0 && fleet.assigned(diamond, 3) > 0, "tier 3 auto-assign should cover diamond");
+        helper.assertTrue(fleet.free(3) == 0 && fleet.assigned(iron, 3) == 3 && fleet.assigned(diamond, 3) == 0,
+                "tier 3 auto-assign should go to tier 3 iron first");
         double ironBefore = rates.get(iron);
-        helper.assertTrue(FleetMath.rates(fleet, registry).get(iron) > ironBefore, "tier 3 robots should boost iron too");
+        helper.assertTrue(FleetMath.rates(fleet, registry).get(iron) > ironBefore, "tier 3 robots should boost iron");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void undertierRobotsMineSlowly(GameTestHelper helper) {
+        Registry<Asteroid> registry = helper.getLevel().registryAccess().registryOrThrow(ModRegistries.ASTEROID);
+        ResourceLocation diamond = StellarHarvest.id("diamond");
+        int diamondTier = registry.get(diamond).tier();
+        Fleet weak = new Fleet();
+        weak.unlock(diamond);
+        weak.addRobots(1, 64);
+        weak.setAssigned(diamond, 1, 64);
+        helper.assertTrue(weak.assigned(diamond, 1) == 64, "any robot tier can be assigned to any asteroid");
+        Fleet matched = new Fleet();
+        matched.unlock(diamond);
+        matched.addRobots(diamondTier, 64);
+        matched.setAssigned(diamond, diamondTier, 64);
+        double weakRate = FleetMath.rates(weak, registry).get(diamond);
+        double matchedRate = FleetMath.rates(matched, registry).get(diamond);
+        helper.assertTrue(weakRate > 0, "under-tier robots should still mine");
+        helper.assertTrue(weakRate * 100 < matchedRate, "under-tier robots should be far slower");
+        // without free robots of their own tier left, auto-assign may still use higher asteroids
+        Fleet spill = new Fleet();
+        spill.unlock(diamond);
+        spill.addRobots(1, 10);
+        FleetMath.autoAssign(spill, registry, 1);
+        helper.assertTrue(spill.assigned(diamond, 1) == 10, "auto-assign should use higher asteroids as a last resort");
         helper.succeed();
     }
 
@@ -239,8 +285,8 @@ public final class StellarHarvestGameTests {
         UUID owner = UUID.randomUUID();
         Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
         fleet.addBeacons(StellarHarvest.id("iron"), 16);
-        fleet.addRobots(1, 1000);
-        fleet.setAssigned(StellarHarvest.id("iron"), 1, 1000);
+        fleet.addRobots(3, 1000);
+        fleet.setAssigned(StellarHarvest.id("iron"), 3, 1000);
 
         helper.setBlock(MACHINE, ModBlocks.ORBITAL_RECEIVER.get());
         OrbitalReceiverBlockEntity first = helper.getBlockEntity(MACHINE);

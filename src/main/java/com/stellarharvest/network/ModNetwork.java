@@ -49,7 +49,7 @@ public final class ModNetwork {
         Asteroid asteroid = registry.get(id);
         OrbitalData data = OrbitalData.get(player.server);
         Fleet fleet = data.fleet(terminal.owner());
-        if (asteroid == null || !fleet.isUnlocked(id) || asteroid.tier() > payload.tier()) return;
+        if (asteroid == null || !fleet.isUnlocked(id)) return;
         fleet.setAssigned(id, payload.tier(), payload.count());
         data.setDirty();
         PacketDistributor.sendToPlayer(player, FleetSyncPayload.build(player, terminal, false));

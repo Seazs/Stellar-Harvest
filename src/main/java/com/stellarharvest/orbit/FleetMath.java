@@ -32,15 +32,35 @@ public final class FleetMath {
         return (long) beacons * ServerConfig.get(ServerConfig.ROBOTS_PER_BEACON);
     }
 
+    /** Power of one robot on an asteroid of its own tier. */
     public static double robotPower(int robotTier) {
-        return Math.pow(ServerConfig.get(ServerConfig.ROBOT_POWER_MULTIPLIER), robotTier - 1);
+        return robotPower(robotTier, robotTier);
     }
 
-    /** Mining power on one asteroid = sum of assigned robots * power of their tier (only tiers able to mine it). */
+    /**
+     * Power of one robot on an asteroid of {@code resourceTier}: full tier scaling up to the asteroid's tier,
+     * then only the (smaller) overtier multiplier for each tier above it. A robot below the asteroid's tier
+     * keeps its own (lower) power and is further divided by the undertier divisor for each missing tier.
+     */
+    public static double robotPower(int robotTier, int resourceTier) {
+        int matched = Math.min(robotTier, resourceTier);
+        int above = Math.max(0, robotTier - resourceTier);
+        int below = Math.max(0, resourceTier - robotTier);
+        return Math.pow(ServerConfig.get(ServerConfig.ROBOT_POWER_MULTIPLIER), matched - 1)
+                * Math.pow(ServerConfig.get(ServerConfig.OVERTIER_POWER_MULTIPLIER), above)
+                / Math.pow(ServerConfig.get(ServerConfig.UNDERTIER_POWER_DIVISOR), below);
+    }
+
+    /** True when robots of {@code robotTier} mine {@code resourceTier} at a penalty. */
+    public static boolean isUndertier(int robotTier, int resourceTier) {
+        return robotTier < resourceTier;
+    }
+
+    /** Mining power on one asteroid = sum of assigned robots * their power on it. */
     public static double power(Fleet fleet, ResourceLocation id, Asteroid asteroid) {
         double power = 0;
-        for (int tier = asteroid.tier(); tier <= Tiers.MAX; tier++) {
-            power += fleet.assigned(id, tier) * robotPower(tier);
+        for (int tier = 1; tier <= Tiers.MAX; tier++) {
+            power += fleet.assigned(id, tier) * robotPower(tier, asteroid.tier());
         }
         return power;
     }
@@ -66,14 +86,30 @@ public final class FleetMath {
         return rates;
     }
 
-    /** Spreads the free robots of {@code tier} as evenly as possible over the unlocked asteroids it can mine. */
+    /**
+     * Spreads the free robots of {@code tier} over the unlocked asteroids: first the asteroids of their own tier,
+     * then lower tiers (closest first), and only then higher tiers, where they mine at a penalty.
+     */
     public static void autoAssign(Fleet fleet, Registry<Asteroid> registry, int tier) {
-        List<ResourceLocation> targets = new ArrayList<>();
-        for (ResourceLocation id : fleet.unlocked()) {
-            Asteroid asteroid = registry.get(id);
-            if (asteroid != null && asteroid.tier() <= tier && AsteroidResolver.isAvailable(asteroid)) targets.add(id);
+        List<Integer> order = new ArrayList<>();
+        order.add(tier);
+        for (int t = tier - 1; t >= 1; t--) order.add(t);
+        for (int t = tier + 1; t <= Tiers.MAX; t++) order.add(t);
+        for (int resourceTier : order) {
+            if (fleet.free(tier) <= 0) return;
+            List<ResourceLocation> targets = new ArrayList<>();
+            for (ResourceLocation id : fleet.unlocked()) {
+                Asteroid asteroid = registry.get(id);
+                if (asteroid != null && asteroid.tier() == resourceTier && AsteroidResolver.isAvailable(asteroid)) {
+                    targets.add(id);
+                }
+            }
+            spread(fleet, tier, targets);
         }
-        // even split; asteroids that are full drop out and their share goes to the others
+    }
+
+    /** Even split of the free robots of {@code tier}; full asteroids drop out and their share goes to the others. */
+    private static void spread(Fleet fleet, int tier, List<ResourceLocation> targets) {
         while (!targets.isEmpty() && fleet.free(tier) > 0) {
             targets.removeIf(id -> fleet.assignedOn(id) >= fleet.capacity(id));
             if (targets.isEmpty()) return;

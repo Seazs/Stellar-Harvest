@@ -1,0 +1,7 @@
+{
+  "beacon_block": "#c:storage_blocks/sky_steel",
+  "color": "#9AA6B8",
+  "output": "megacells:sky_steel_ingot",
+  "shape": "ingot",
+  "tier": 5
+}

@@ -23,6 +23,8 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue ROBOTS_PER_BEACON;
     public static final ModConfigSpec.DoubleValue FLEET_EXPONENT;
     public static final ModConfigSpec.DoubleValue ROBOT_POWER_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue OVERTIER_POWER_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue UNDERTIER_POWER_DIVISOR;
     public static final ModConfigSpec.DoubleValue RESOURCE_TIER_SLOWDOWN;
 
     static {
@@ -55,15 +57,25 @@ public final class ServerConfig {
         b.pop();
 
         b.comment("Mining rates. rate(items/s) = baseRate * power^fleetExponent / resourceTierSlowdown^(resourceTier-1)",
-                "where power = sum of assigned robots * robotPowerMultiplier^(robotTier-1)").push("mining");
+                "where power = sum of assigned robots * robotPowerMultiplier^(min(robotTier, resourceTier)-1)",
+                "                                     * overtierPowerMultiplier^(robotTier - resourceTier, if above)",
+                "                                     / undertierPowerDivisor^(resourceTier - robotTier, if below)").push("mining");
         ROBOTS_PER_BEACON = b.comment("Robots (any tier) an asteroid can hold per targeting beacon installed on it.")
                 .defineInRange("robotsPerBeacon", 64, 1, 1_000_000);
         BASE_RATE = b.comment("Items/s of one tier 1 robot on a tier 1 asteroid.")
                 .defineInRange("baseRate", 0.01, 0.0, 1_000_000.0);
         FLEET_EXPONENT = b.comment("Fleet size exponent: < 1 diminishing returns, 1 linear, > 1 rewards big fleets.")
                 .defineInRange("fleetExponent", 0.9, 0.01, 2.0);
-        ROBOT_POWER_MULTIPLIER = b.defineInRange("robotPowerMultiplier", 4.0, 1.0, 100.0);
-        RESOURCE_TIER_SLOWDOWN = b.defineInRange("resourceTierSlowdown", 2.0, 1.0, 100.0);
+        ROBOT_POWER_MULTIPLIER = b.comment("Power gained per robot tier, up to the asteroid's tier.")
+                .defineInRange("robotPowerMultiplier", 4.0, 1.0, 100.0);
+        OVERTIER_POWER_MULTIPLIER = b.comment("Power gained per robot tier above the asteroid's tier",
+                        "(keeps high-tier robots from trivializing basic resources).")
+                .defineInRange("overtierPowerMultiplier", 2.0, 1.0, 100.0);
+        UNDERTIER_POWER_DIVISOR = b.comment("Extra power divisor per tier a robot is below the asteroid's tier",
+                        "(any robot can mine any asteroid, but under-tier robots are much weaker).")
+                .defineInRange("undertierPowerDivisor", 2.0, 1.0, 1000.0);
+        RESOURCE_TIER_SLOWDOWN = b.comment("Speed divisor per resource tier above 1.")
+                .defineInRange("resourceTierSlowdown", 2.5, 1.0, 100.0);
         b.pop();
 
         SPEC = b.build();

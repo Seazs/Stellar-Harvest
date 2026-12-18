@@ -21,7 +21,8 @@ Drones are permanent, and your fleet lives in orbit rather than in a block: brea
 progress.
 
 ## Features
-- ~140 asteroids: vanilla ores, modded metals and gems, mob drops, Allthemodium, Vibranium and Unobtainium
+- ~155 asteroids with Mystical Agriculture's tiers: vanilla ores, modded metals and gems, mob drops, Allthemodium,
+  Vibranium and Unobtainium
 - Power hungry: every launch and every delivered item costs FE
 - Fully automatable: items and FE go in from any side
 - JEI info pages and Jade tooltips

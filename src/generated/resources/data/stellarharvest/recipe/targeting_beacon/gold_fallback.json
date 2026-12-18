@@ -4,6 +4,13 @@
       "type": "neoforge:not",
       "value": {
         "type": "neoforge:tag_empty",
+        "tag": "c:ingots/netherite"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
         "tag": "c:ingots/gold"
       }
     },
@@ -23,7 +30,7 @@
       "item": "stellarharvest:targeting_core"
     },
     "M": {
-      "tag": "c:ingots/gold"
+      "tag": "c:ingots/netherite"
     }
   },
   "pattern": [

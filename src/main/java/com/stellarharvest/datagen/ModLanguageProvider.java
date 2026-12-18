@@ -27,18 +27,18 @@ public final class ModLanguageProvider {
             for (int t = 1; t <= Tiers.MAX; t++) add(ModItems.drone(t), "Mining Drone (Tier " + t + ")");
 
             add("tooltip.stellarharvest.tier", "Tier %s");
-            add("tooltip.stellarharvest.drone.mines", "Mines asteroids of tier %s and below");
+            add("tooltip.stellarharvest.drone.mines", "Full power on asteroids up to tier %s; much weaker above");
             add("tooltip.stellarharvest.drone.hint", "Launch it with an Orbital Launcher. Stays in orbit forever.");
             add("tooltip.stellarharvest.beacon.target", "Target: %s");
             add("tooltip.stellarharvest.beacon.no_target", "No target");
             add("tooltip.stellarharvest.beacon.hint", "Install it in a Targeting Array: unlocks this asteroid and adds robot capacity.");
             add("info.stellarharvest.launch_cost", "Launch cost: %s FE");
-            add("info.stellarharvest.drone.power", "Mining power: %s (= %s tier 1 drones)");
+            add("info.stellarharvest.drone.power", "Mining power: %s on tier %s asteroids (less on lower tiers)");
             add("info.stellarharvest.drone.reference", "%s of them on a tier 1 asteroid: %s");
             add("info.stellarharvest.drone.table", "Production of %s of these drones:");
             add("info.stellarharvest.drone.table_row", "  tier %s asteroid: %s");
             add("info.stellarharvest.drone.scaling", "Doubling a fleet multiplies its production by %s.");
-            add("info.stellarharvest.beacon.tier", "Resource tier %s: needs tier %s drones or better");
+            add("info.stellarharvest.beacon.tier", "Resource tier %s: best mined by tier %s drones or better");
             add("info.stellarharvest.beacon.energy", "Receiver energy: %s FE per item");
             add("info.stellarharvest.beacon.table", "Production of one full beacon (%s robots):");
             add("info.stellarharvest.beacon.table_row", "  tier %s drones: %s");
@@ -70,7 +70,7 @@ public final class ModLanguageProvider {
             add("gui.stellarharvest.terminal.tier_info", "Tier %s robots: %s (%s free)");
             add("gui.stellarharvest.terminal.auto", "Auto");
             add("gui.stellarharvest.terminal.clear", "Clear");
-            add("gui.stellarharvest.terminal.too_low", "Robot tier too low");
+            add("gui.stellarharvest.terminal.tooltip.undertier", "Drones below tier %s mine here at a heavy penalty");
             add("gui.stellarharvest.terminal.tooltip.resource_tier", "Resource tier %s");
             add("gui.stellarharvest.terminal.tooltip.robots", "Tier %s robots: %s");
             add("gui.stellarharvest.terminal.tooltip.no_robots", "No robot assigned");
@@ -114,18 +114,18 @@ public final class ModLanguageProvider {
             for (int t = 1; t <= Tiers.MAX; t++) add(ModItems.drone(t), "Drone de minage (tier " + t + ")");
 
             add("tooltip.stellarharvest.tier", "Tier %s");
-            add("tooltip.stellarharvest.drone.mines", "Mine les astéroïdes de tier %s et inférieurs");
+            add("tooltip.stellarharvest.drone.mines", "Pleine puissance jusqu'aux astéroïdes de tier %s ; bien plus faible au-delà");
             add("tooltip.stellarharvest.drone.hint", "À lancer avec un lanceur orbital. Reste en orbite pour toujours.");
             add("tooltip.stellarharvest.beacon.target", "Cible : %s");
             add("tooltip.stellarharvest.beacon.no_target", "Aucune cible");
             add("tooltip.stellarharvest.beacon.hint", "Installez-la dans une baie de ciblage : débloque cet astéroïde et ajoute de la capacité en robots.");
             add("info.stellarharvest.launch_cost", "Coût de lancement : %s FE");
-            add("info.stellarharvest.drone.power", "Puissance de minage : %s (= %s drones de tier 1)");
+            add("info.stellarharvest.drone.power", "Puissance de minage : %s sur les astéroïdes de tier %s (moins sur les tiers inférieurs)");
             add("info.stellarharvest.drone.reference", "%s de ces drones sur un astéroïde de tier 1 : %s");
             add("info.stellarharvest.drone.table", "Production de %s de ces drones :");
             add("info.stellarharvest.drone.table_row", "  astéroïde de tier %s : %s");
             add("info.stellarharvest.drone.scaling", "Doubler une flotte multiplie sa production par %s.");
-            add("info.stellarharvest.beacon.tier", "Ressource de tier %s : drones de tier %s ou plus");
+            add("info.stellarharvest.beacon.tier", "Ressource de tier %s : idéalement des drones de tier %s ou plus");
             add("info.stellarharvest.beacon.energy", "Énergie du receveur : %s FE par item");
             add("info.stellarharvest.beacon.table", "Production d'une balise pleine (%s robots) :");
             add("info.stellarharvest.beacon.table_row", "  drones de tier %s : %s");
@@ -157,7 +157,7 @@ public final class ModLanguageProvider {
             add("gui.stellarharvest.terminal.tier_info", "Robots tier %s : %s (%s libres)");
             add("gui.stellarharvest.terminal.auto", "Auto");
             add("gui.stellarharvest.terminal.clear", "Vider");
-            add("gui.stellarharvest.terminal.too_low", "Tier de robot trop bas");
+            add("gui.stellarharvest.terminal.tooltip.undertier", "Les drones de tier inférieur à %s minent ici avec un fort malus");
             add("gui.stellarharvest.terminal.tooltip.resource_tier", "Ressource de tier %s");
             add("gui.stellarharvest.terminal.tooltip.robots", "Robots tier %s : %s");
             add("gui.stellarharvest.terminal.tooltip.no_robots", "Aucun robot affecté");

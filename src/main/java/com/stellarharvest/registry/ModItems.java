@@ -27,7 +27,7 @@ public final class ModItems {
             final int t = tier;
             Rarity rarity = t >= 5 ? Rarity.EPIC : t >= 3 ? Rarity.RARE : t == 2 ? Rarity.UNCOMMON : Rarity.COMMON;
             DRONES.add(ITEMS.register(droneName(t),
-                    () -> new MiningDroneItem(t, new Item.Properties().stacksTo(16).rarity(rarity))));
+                    () -> new MiningDroneItem(t, new Item.Properties().stacksTo(64).rarity(rarity))));
         }
         ITEMS.registerSimpleBlockItem(ModBlocks.ORBITAL_LAUNCHER);
         ITEMS.registerSimpleBlockItem(ModBlocks.TARGETING_ARRAY);

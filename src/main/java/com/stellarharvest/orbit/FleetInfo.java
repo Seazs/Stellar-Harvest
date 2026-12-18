@@ -23,7 +23,7 @@ public final class FleetInfo {
         lines.add(Component.translatable("info.stellarharvest.launch_cost", Format.compact(FleetMath.launchCost(tier)))
                 .withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("info.stellarharvest.drone.reference", REFERENCE_FLEET,
-                Format.rate(FleetMath.rate(REFERENCE_FLEET * FleetMath.robotPower(tier), 1))).withStyle(ChatFormatting.GRAY));
+                Format.rate(FleetMath.rate(REFERENCE_FLEET * FleetMath.robotPower(tier, 1), 1))).withStyle(ChatFormatting.GRAY));
         return lines;
     }
 
@@ -35,9 +35,9 @@ public final class FleetInfo {
         lines.add(Component.translatable("info.stellarharvest.launch_cost", Format.compact(FleetMath.launchCost(tier))));
         lines.add(Component.empty());
         lines.add(Component.translatable("info.stellarharvest.drone.table", REFERENCE_FLEET));
-        for (int res = 1; res <= tier; res++) {
+        for (int res = 1; res <= Tiers.MAX; res++) {
             lines.add(Component.translatable("info.stellarharvest.drone.table_row", res,
-                    Format.rate(FleetMath.rate(REFERENCE_FLEET * FleetMath.robotPower(tier), res))));
+                    Format.rate(FleetMath.rate(REFERENCE_FLEET * FleetMath.robotPower(tier, res), res))));
         }
         lines.add(Component.empty());
         double exponent = ServerConfig.get(ServerConfig.FLEET_EXPONENT);
@@ -59,9 +59,9 @@ public final class FleetInfo {
         lines.add(Component.empty());
         long perBeacon = FleetMath.capacity(1);
         lines.add(Component.translatable("info.stellarharvest.beacon.table", Format.compact(perBeacon)));
-        for (int robot = tier; robot <= Tiers.MAX; robot++) {
+        for (int robot = 1; robot <= Tiers.MAX; robot++) {
             lines.add(Component.translatable("info.stellarharvest.beacon.table_row", robot,
-                    Format.rate(FleetMath.rate(perBeacon * FleetMath.robotPower(robot), tier))));
+                    Format.rate(FleetMath.rate(perBeacon * FleetMath.robotPower(robot, tier), tier))));
         }
         lines.add(Component.empty());
         lines.add(Component.translatable("tooltip.stellarharvest.beacon.hint"));
@@ -69,7 +69,6 @@ public final class FleetInfo {
     }
 
     private static net.minecraft.network.chat.MutableComponent power(int tier) {
-        String power = Format.compact(FleetMath.robotPower(tier));
-        return Component.translatable("info.stellarharvest.drone.power", power, power);
+        return Component.translatable("info.stellarharvest.drone.power", Format.compact(FleetMath.robotPower(tier)), tier);
     }
 }

@@ -1,0 +1,658 @@
+{
+  "air": {
+    "kind": "elemental",
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": null
+  },
+  "allthemodium": {
+    "ingredient": {
+      "tag": "c:storage_blocks/allthemodium"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalcustomization:magical)",
+    "tier": 7
+  },
+  "aluminum": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "amethyst": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "amethyst_bronze": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "apatite": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "aquamarine": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "armadillo": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "awakened_draconium": {
+    "source": "mysticalagradditions (MysticalAgradditions-1.21.1-8.0.15.jar)",
+    "tier": 6
+  },
+  "azure_silver": {
+    "ingredient": {
+      "tag": "c:ingots/azure_silver"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalagriculture:3)",
+    "tier": 3
+  },
+  "basalt": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "basalz": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "black_quartz": {
+    "ingredient": {
+      "tag": "c:gems/black_quartz"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalagriculture:3)",
+    "tier": 3
+  },
+  "blaze": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "blazing_crystal": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "blitz": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "blizz": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "brass": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "breeze": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "bronze": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "certus_quartz": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "chicken": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "coal": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "cobalt": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "compressed_iron": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "conductive_alloy": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "constantan": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "copper": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "copper_alloy": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "coral": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "cow": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "creeper": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "crimson_iron": {
+    "ingredient": {
+      "tag": "c:ingots/crimson_iron"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalagriculture:3)",
+    "tier": 3
+  },
+  "cyanite": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "dark_steel": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "darkstone": {
+    "ingredient": {
+      "item": "forbidden_arcanus:darkstone"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalagriculture:3)",
+    "tier": 3
+  },
+  "deepslate": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 1
+  },
+  "diamond": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "dirt": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 1
+  },
+  "draconium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "dragon_egg": {
+    "source": "mysticalagradditions (MysticalAgradditions-1.21.1-8.0.15.jar)",
+    "tier": 6
+  },
+  "dye": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "earth": {
+    "kind": "elemental",
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": null
+  },
+  "electrum": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "elementium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "emerald": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "end": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "end_steel": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "enderium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "enderman": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "energetic_alloy": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "energized_steel": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "entro": {
+    "ingredient": {
+      "item": "allthecompressed:entro_block_1x"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalagriculture:5)",
+    "tier": 5
+  },
+  "experience": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "fiery_ingot": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "fire": {
+    "kind": "elemental",
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": null
+  },
+  "fish": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "fluix": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "fluorite": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "flux_infused_gem": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "flux_infused_ingot": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "gaia_spirit": {
+    "source": "mysticalagradditions (MysticalAgradditions-1.21.1-8.0.15.jar)",
+    "tier": 6
+  },
+  "ghast": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "glowstone": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "gold": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "grains_of_infinity": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "graphite": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "hepatizon": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "honey": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "hop_graphite": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "ice": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 1
+  },
+  "inferium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 1
+  },
+  "invar": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "iridium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "iron": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "ironwood": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "kivi": {
+    "ingredient": {
+      "item": "xycraft_world:kivi"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalagriculture:2)",
+    "tier": 2
+  },
+  "knightmetal": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "lapis_lazuli": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "lead": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "limestone": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "lumium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "manasteel": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "manyullyn": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "marble": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "menril": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "mystical_flower": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "nature": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "nether": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "nether_quartz": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "nether_star": {
+    "source": "mysticalagradditions (MysticalAgradditions-1.21.1-8.0.15.jar)",
+    "tier": 6
+  },
+  "netherite": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "neutronium": {
+    "source": "mysticalagradditions (MysticalAgradditions-1.21.1-8.0.15.jar)",
+    "tier": 6
+  },
+  "nickel": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "niotic_crystal": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "nitro_crystal": {
+    "source": "mysticalagradditions (MysticalAgradditions-1.21.1-8.0.15.jar)",
+    "tier": 6
+  },
+  "obsidian": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "osmium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "peridot": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "phantom": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "pig": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "pig_iron": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "platinum": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "prismarine": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "pulsating_alloy": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "quartz_enriched_iron": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "queens_slime": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "rabbit": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "redstone": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "redstone_alloy": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "refined_glowstone": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "refined_obsidian": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "rock_crystal": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "rose_gold": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "rubber": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "ruby": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "saltpeter": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "sapphire": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "sculk": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "sheep": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "signalum": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "silicon": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "silver": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "skeleton": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "sky_steel": {
+    "ingredient": {
+      "item": "allthecompressed:sky_steel_block_1x"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalagriculture:5)",
+    "tier": 5
+  },
+  "sky_stone": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "slime": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "slimesteel": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "soularium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "soulium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "spider": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "spirited_crystal": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "squid": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "starmetal": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "steel": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "steeleaf": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "stone": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 1
+  },
+  "sulfur": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "terrasteel": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "tin": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "turtle": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 2
+  },
+  "unexplored_wood": {
+    "ingredient": {
+      "tag": "regions_unexplored:logs"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalagriculture:2)",
+    "tier": 2
+  },
+  "unobtainium": {
+    "ingredient": {
+      "tag": "c:storage_blocks/unobtainium"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalcustomization:magical)",
+    "tier": 7
+  },
+  "uraninite": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "uranium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 4
+  },
+  "vibranium": {
+    "ingredient": {
+      "tag": "c:storage_blocks/vibranium"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalcustomization:magical)",
+    "tier": 7
+  },
+  "vibrant_alloy": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "water": {
+    "kind": "elemental",
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": null
+  },
+  "wither_skeleton": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "wood": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 1
+  },
+  "xychorium_gem": {
+    "ingredient": {
+      "tag": "c:gems/xychorium"
+    },
+    "source": "pack config (mysticalcustomization, tier mysticalagriculture:3)",
+    "tier": 3
+  },
+  "yellorium": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 5
+  },
+  "zinc": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  },
+  "zombie": {
+    "source": "mysticalagriculture (MysticalAgriculture-1.21.1-8.0.29.jar)",
+    "tier": 3
+  }
+}

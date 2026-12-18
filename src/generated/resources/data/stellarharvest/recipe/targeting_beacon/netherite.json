@@ -4,6 +4,13 @@
       "type": "neoforge:not",
       "value": {
         "type": "neoforge:tag_empty",
+        "tag": "c:ingots/allthemodium"
+      }
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
         "tag": "c:ingots/netherite"
       }
     },
@@ -26,7 +33,7 @@
       "item": "stellarharvest:targeting_core"
     },
     "M": {
-      "tag": "c:ingots/netherite"
+      "tag": "c:ingots/allthemodium"
     }
   },
   "pattern": [

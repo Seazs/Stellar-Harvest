@@ -23,10 +23,10 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
 
 ## Features
 
-- **~140 asteroids**, one per resource, covering Mystical Agriculture's resource list: vanilla ores, modded
-  metals and gems, mob drops, and Allthemodium, Vibranium and Unobtainium.
-- **6 drone tiers**, from Iron to Unobtainium. Each tier is 4× stronger than the last and can mine resources
-  of its own tier and below.
+- **~155 asteroids**, one per resource, with the same tiers as Mystical Agriculture's seeds: vanilla ores,
+  modded metals and gems, mob drops, MA essences, and Allthemodium, Vibranium and Unobtainium.
+- **6 drone tiers**, from Iron to Unobtainium. Each tier is 4× stronger than the last. Any drone can mine any
+  asteroid, but drones below the asteroid's tier are heavily penalized.
 - **Beacon-based capacity**: each targeting beacon installed on an asteroid gives it room for 64 more drones,
   so you have to grow beacons and drones together.
 - **One receiver for your whole fleet**: production lands in one block, ready for pipes, AE2 or Refined
@@ -66,28 +66,41 @@ progress. Only one receiver is active per player: the last one you placed, or th
 
 | Tier | Drone material | Example resources | Launch / install cost | Receiver cost per item |
 |---|---|---|---|---|
-| 1 | Iron | coal, iron, copper, silver, redstone, certus quartz, zombie | 50 k FE | 50 FE |
-| 2 | Gold | gold, lapis, nickel, osmium, uranium, blaze, enderman | 200 k FE | 100 FE |
-| 3 | Diamond | diamond, emerald, platinum, iridium, uraninite | 800 k FE | 200 FE |
-| 4 | Netherite | netherite, nether star, neutronium, nitro crystal | 3.2 M FE | 400 FE |
-| 5 | Allthemodium | allthemodium, vibranium | 12.8 M FE | 800 FE |
-| 6 | Unobtainium + Nether Star | unobtainium | 51.2 M FE | 1.6 k FE |
+| 1 (Inferium) | Iron | stone, dirt, wood, ice, deepslate, inferium, elemental essences | 50 k FE | 50 FE |
+| 2 (Prudentium) | Gold | coal, aluminum, amethyst, slime, netherrack, animals, nature, dye | 200 k FE | 100 FE |
+| 3 (Tertium) | Diamond | iron, copper, tin, lead, silver, redstone, certus quartz, prosperity, zombie | 800 k FE | 200 FE |
+| 4 (Imperium) | Netherite | gold, lapis, osmium, nickel, steel, fluorite, blaze, enderman, experience | 3.2 M FE | 400 FE |
+| 5 (Supremium) | Allthemodium | diamond, emerald, netherite, platinum, iridium, wither skeleton | 12.8 M FE | 800 FE |
+| 6 (Insanium + ATM) | Unobtainium + Nether Star | nether star, dragon egg, neutronium, allthemodium, vibranium, unobtainium | 51.2 M FE | 1.6 k FE |
+
+Resource tiers follow Mystical Agriculture exactly (see
+[docs/reference/mystical_agriculture_tiers.md](docs/reference/mystical_agriculture_tiers.md)); Agradditions'
+Insanium seeds and ATM10's Allthemodium/Vibranium/Unobtainium share tier 6.
 
 On packs without Allthemodium or Unobtainium, tier 5 and 6 drones fall back to recipes that use netherite
 blocks and nether stars.
 
 ### Mining speed
 
-`items/s = 0.01 × power^0.9 / 2^(resource tier − 1)`, where `power = Σ drones × 4^(drone tier − 1)`.
+`items/s = 0.01 × power^0.9 / 2.5^(resource tier − 1)`
 
-| Fleet on one asteroid | Iron (tier 1) | Unobtainium (tier 6) |
-|---|---|---|
-| 64 tier 1 drones (1 beacon) | 0.42 /s | — |
-| 640 tier 1 drones (10 beacons) | 3.4 /s | — |
-| 64 tier 6 drones (1 beacon) | 216 /s | 6.8 /s |
-| 640 tier 6 drones (10 beacons) | 1,717 /s | 54 /s |
+A drone's power is ×4 per tier up to the asteroid's tier, then only ×2 for each tier above it. A drone below the
+asteroid's tier keeps its own lower power, divided by 2 for each missing tier: it can help early on, but never
+pays off. **Auto** fills each tier's own asteroids first, then lower tiers, and higher tiers only as a last resort.
 
-You get diminishing returns per asteroid but no hard cap. Every value can be changed in the config.
+Production of one full beacon (64 drones):
+
+| Drones ↓ / asteroid tier → | 1 (stone) | 2 (coal) | 3 (iron) | 4 (gold) | 5 (diamond) | 6 (unobtainium) |
+|---|---|---|---|---|---|---|
+| Tier 1 | **0.42/s** | 5.4/min | 1.2/min | 15/h | 3/h | 1/h |
+| Tier 2 | 0.79/s | **0.59/s** | 0.13/s | 1.6/min | 21/h | 4/h |
+| Tier 3 | 1.5/s | 1.1/s | **0.82/s** | 0.18/s | 2.3/min | 29/h |
+| Tier 4 | 2.7/s | 2.1/s | 1.5/s | **1.1/s** | 0.24/s | 3.1/min |
+| Tier 5 | 5.1/s | 3.8/s | 2.9/s | 2.1/s | **1.6/s** | 0.34/s |
+| Tier 6 | 9.6/s | 7.1/s | 5.3/s | 4.0/s | 3.0/s | **2.2/s** |
+
+With 10 beacons (640 tier 6 drones): 76/s of iron or 18/s of unobtainium. Returns diminish per asteroid but
+there is no hard cap. Every value can be changed in the config.
 
 ## Configuration
 
@@ -97,8 +110,10 @@ You get diminishing returns per asteroid but no hard cap. Every value can be cha
 |---|---|---|
 | `mining.baseRate` | `0.01` | Items/s of one tier 1 drone on a tier 1 asteroid |
 | `mining.fleetExponent` | `0.9` | < 1 diminishing returns, 1 linear, > 1 rewards big fleets |
-| `mining.robotPowerMultiplier` | `4.0` | Power gained per drone tier |
-| `mining.resourceTierSlowdown` | `2.0` | Speed divisor per resource tier |
+| `mining.robotPowerMultiplier` | `4.0` | Power gained per drone tier, up to the asteroid's tier |
+| `mining.overtierPowerMultiplier` | `2.0` | Power gained per drone tier above the asteroid's tier |
+| `mining.undertierPowerDivisor` | `2.0` | Extra power divisor per tier a drone is below the asteroid |
+| `mining.resourceTierSlowdown` | `2.5` | Speed divisor per resource tier |
 | `mining.robotsPerBeacon` | `64` | Drone capacity added by each installed beacon |
 | `launcher.baseLaunchCost` | `50000` | FE to launch a tier 1 drone or install a tier 1 beacon |
 | `launcher.launchCostMultiplier` | `4.0` | Cost multiplier per tier |

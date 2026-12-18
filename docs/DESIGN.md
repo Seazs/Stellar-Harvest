@@ -14,13 +14,17 @@ generators in ATM10**. That only happens after a massive late-game investment.
 3. **Drone fleet**: permanent mining drones are launched into orbit. More drones mine faster.
 4. **Explicit fleet assignment** (replaced the earlier weight system): for each drone tier, the player picks how
    many drones work on each unlocked asteroid. The terminal has one tab per tier, ±1/±10/±100 buttons, Auto
-   and Clear. Unassigned drones are **idle** and mine nothing. A drone can only work on an asteroid of its own
-   tier or lower.
+   and Clear. Unassigned drones are **idle** and mine nothing. Any drone can work on any asteroid (2026-12-18);
+   below the asteroid's tier it is heavily penalized (see 7). Auto fills the drones' own tier first, then lower
+   tiers, then higher tiers only as a last resort.
 5. **Diminishing returns, no cap**: an asteroid's speed ≈ (power of its assigned drones)^0.9. The exponent is
    configurable, up to 2 to reward huge fleets.
 6. **Resource tiers**: every resource has a tier (see table below).
-7. **Drone tiers**: a tier N drone mines resources of tier ≤ N. Power is ×4 per tier, so a high-tier drone also
-   mines lower-tier resources faster.
+7. **Drone tiers**: power is ×4 per tier up to the asteroid's tier, then only ×2 per tier above it (2026-12-18):
+   high-tier drones still mine basic resources faster, but no longer trivialize them. A drone below the
+   asteroid's tier keeps its own power, divided by 2 per missing tier (config `undertierPowerDivisor`): a tier 1
+   drone mines a tier 4 resource ~300× slower than a tier 4 drone. The beacon (4 storage blocks of the resource)
+   and the per-beacon capacity keep this from short-circuiting progression.
 8. **Crafting difficulty** (beacons and drones) scales with tier.
 9. **Four blocks**:
    - **Orbital Launcher** (FE): launches drones only. The FE cost per launch scales with tier, and the launcher
@@ -68,29 +72,32 @@ Delivery plan: **v1 is per player**, with data keyed by an abstract "owner ID" (
 - Every value is in the server config.
 
 ## Tiers
-**6 tiers**, matching Mystical Agriculture in ATM10 (Inferium → Supremium, plus Insanium from Agradditions).
+**6 tiers = Mystical Agriculture's seed tiers** (2026-12-18, validated by the author): MA tier N → tier N;
+Agradditions' Insanium and ATM10's "magical" crops (allthemodium, vibranium, unobtainium) share tier 6.
+Reference: `docs/reference/mystical_agriculture_tiers.md` (regenerate with `tools/extract_ma_tiers.py`).
 
-| Tier | Drone material | Example resources |
-|---|---|---|
-| 1 | iron | coal, iron, copper, tin, zinc, aluminum, quartz, redstone, silver, lead, skeleton |
-| 2 | gold | gold, lapis, nickel, osmium, uranium, steel, blaze, enderman |
-| 3 | diamond | diamond, emerald, platinum, iridium, enderium, uraninite |
-| 4 | netherite | netherite, nether star, neutronium, awakened draconium |
-| 5 | allthemodium | allthemodium, vibranium |
-| 6 | unobtainium + nether star | unobtainium |
+| Tier | MA tier | Drone material | Asteroids | Examples |
+|---|---|---|---|---|
+| 1 | Inferium | iron | 10 | stone, dirt, wood, ice, deepslate, inferium, air/earth/water/fire essences |
+| 2 | Prudentium | gold | 30 | coal, aluminum, amethyst, slime, netherrack, animals, nature/dye/coral essences |
+| 3 | Tertium | diamond | 43 | iron, copper, tin, lead, silver, redstone, certus quartz, prosperity, zombie, skeleton |
+| 4 | Imperium | netherite | 40 | gold, lapis, osmium, nickel, steel, fluorite, blaze, enderman, experience, soulium |
+| 5 | Supremium | allthemodium | 23 | diamond, emerald, netherite, platinum, iridium, entro, sky steel, wither skeleton |
+| 6 | Insanium + ATM | unobtainium + nether star | 9 | nether star, dragon egg, neutronium, gaia spirit, allthemodium, vibranium, unobtainium |
 
 The list and the tiers are defined by **datapack** (`data/<ns>/stellarharvest/asteroid/*.json`), so packmakers
 can change them.
 
 ## Asteroid list (2026-12-13)
 - Covers the farmable resources of **Mystical Agriculture + Agradditions**, plus ATM10's additions (azure silver,
-  crimson iron, black quartz, xychorium, kivi, darkstone, …): about 140 asteroids. Asteroids whose item doesn't
-  exist in the instance are hidden.
-- Tier mapping: MA 1-3 → 1, MA 4 → 2, MA 5 → 3, netherite and MA 6 → 4, Allthemodium/Vibranium → 5,
-  Unobtainium → 6.
+  crimson iron, black quartz, xychorium, kivi, darkstone, entro, sky steel…): 155 asteroids. Asteroids whose item
+  doesn't exist in the instance are hidden (ATM10 disables 21 MA seeds, e.g. Thermal/Tinkers alloys).
+- Tiers: see "Tiers" (MA tiers, since 2026-12-18; the first version compressed MA 1-3 into tier 1).
 - Mobs: the asteroid produces the mob's main drop (zombie → rotten flesh, skeleton → bone, enderman → pearl…).
-- Excluded: MA-specific essences (inferium, soulium, elementals, experience) and crops with ambiguous or multiple
-  outputs (nature, dye, coral, mystical flower, entro, sky steel, unexplored wood, dragon egg).
+- Every MA seed is covered since 2026-12-18 (author's request), plus **prosperity** (tier 3, prosperity shards).
+  Seeds with several outputs give their MA essence, which players craft into what they need with MA's own recipes:
+  nature, dye, coral and the four elementals. Inferium → inferium essence, experience → experience droplets,
+  soulium → soulium dust, entro → entro crystal, sky steel → sky steel ingot, mystical flower → Botania flowers.
 
 ## Off-ATM10 compatibility
 - Each asteroid references its resource by **common tag** (`#c:ingots/osmium`…). If the tag is empty because the
@@ -117,12 +124,12 @@ can change them.
 - Drone: "rocket" design with a drill head, colored per tier.
 
 ## Default values (server config `stellarharvest-server.toml`)
-- Asteroid speed: 0.01 items/s × power^0.9 / 2^(resource tier − 1), where
-  power = Σ assigned drones × 4^(drone tier − 1).
+- Asteroid speed: 0.01 items/s × power^0.9 / 2.5^(resource tier − 1), where
+  power = Σ assigned drones × 4^(min(drone tier, asteroid tier) − 1) × 2^(tiers above the asteroid).
   History: nerfed on 2026-12-13 (was 0.05 × power^0.8), then buffed ×2 the same day (0.005 → 0.01) when beacon
-  capacity was added.
-  Reference points (iron, tier 1 drones): 64 (1 beacon) → 0.42/s · 640 → 3.4/s. With 64 tier 6 drones: 216/s on
-  iron, 6.8/s on unobtainium.
+  capacity was added. On 2026-12-18, the overtier bonus (×2 instead of ×4) and the slowdown (2 → 2.5) were tuned
+  so that 64 tier 6 drones on iron gave 216/s → now ≈ 10/s, and on unobtainium ≈ 2/s (targets set by the author).
+  One full beacon (64 drones), matched tier: T1 on iron 0.42/s … T6 on unobtainium 2.2/s. T6 on iron 9.6/s.
 - Launch / install: 50 k FE × 4^(tier − 1). Receiver: 50 FE × 2^(tier − 1) per item.
 - Receiver: one active receiver per player (the last one placed, or the one sneak-used). It pushes up to 64
   stacks/s into adjacent inventories and can be extracted from by pipes or AE2.

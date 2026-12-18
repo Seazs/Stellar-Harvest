@@ -1,6 +1,7 @@
 package com.stellarharvest.client.screen;
 
 import com.stellarharvest.Tiers;
+import com.stellarharvest.orbit.FleetMath;
 import com.stellarharvest.network.FleetActionPayload;
 import com.stellarharvest.network.FleetSyncPayload;
 import com.stellarharvest.network.RequestFleetPayload;
@@ -142,11 +143,11 @@ public class FleetTerminalScreen extends Screen {
             if (index >= data.entries().size()) break;
             FleetSyncPayload.Entry e = data.entries().get(index);
             int y = top + LIST_Y + i * ROW_H;
-            boolean minable = e.tier() <= selectedTier;
+            boolean undertier = FleetMath.isUndertier(selectedTier, e.tier());
 
             g.renderItem(e.icon(), left + 8, y);
             g.drawString(font, font.plainSubstrByWidth(e.icon().getHoverName().getString(), 80), left + 28, y + 4,
-                    minable ? 0xFFE6EAF2 : 0xFF6C7893, false);
+                    0xFFE6EAF2, false);
             g.drawString(font, "T" + e.tier(), left + 112, y + 4, tierColor(e.tier()), false);
             // capacity gauge under the name: robots assigned / robots the installed beacons allow
             long used = e.assignedTotal();
@@ -155,18 +156,15 @@ public class FleetTerminalScreen extends Screen {
             g.fill(left + 28, y + 14, left + 28 + gaugeW, y + 15, 0xFF2A3346);
             g.fill(left + 28, y + 14, left + 28 + filled, y + 15, used >= e.capacity() ? 0xFFFFA040 : 0xFF6FD08C);
 
-            if (minable) {
-                if (data.canEdit()) {
-                    drawButton(g, left + MINUS_X, y + 2, BTN, Component.literal("-"), mouseX, mouseY);
-                    drawButton(g, left + PLUS_X, y + 2, BTN, Component.literal("+"), mouseX, mouseY);
-                }
-                String count = Format.compact(e.assigned()[selectedTier - 1]);
-                int center = left + (MINUS_X + BTN + PLUS_X) / 2;
-                g.drawString(font, count, center - font.width(count) / 2, y + 4, tierColor(selectedTier), false);
-            } else {
-                Component locked = Component.translatable("gui.stellarharvest.terminal.too_low");
-                g.drawString(font, locked, left + MINUS_X, y + 4, 0xFF6C7893, false);
+            if (data.canEdit()) {
+                drawButton(g, left + MINUS_X, y + 2, BTN, Component.literal("-"), mouseX, mouseY);
+                drawButton(g, left + PLUS_X, y + 2, BTN, Component.literal("+"), mouseX, mouseY);
             }
+            // under-tier robots still mine, at a heavy penalty: shown in orange
+            String count = Format.compact(e.assigned()[selectedTier - 1]);
+            int center = left + (MINUS_X + BTN + PLUS_X) / 2;
+            g.drawString(font, count, center - font.width(count) / 2, y + 4,
+                    undertier ? 0xFFFFA040 : tierColor(selectedTier), false);
 
             String rate = Format.rate(e.rate());
             g.drawString(font, rate, left + W - 10 - font.width(rate), y + 4, e.rate() > 0 ? 0xFF4FC3F7 : 0xFF6C7893, false);
@@ -189,12 +187,18 @@ public class FleetTerminalScreen extends Screen {
         lines.add(e.icon().getHoverName());
         lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.resource_tier", e.tier()));
         boolean any = false;
-        for (int t = e.tier(); t <= Tiers.MAX; t++) {
+        boolean undertier = false;
+        for (int t = 1; t <= Tiers.MAX; t++) {
             long n = e.assigned()[t - 1];
             if (n > 0) {
                 lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.robots", t, Format.compact(n)));
                 any = true;
+                undertier |= FleetMath.isUndertier(t, e.tier());
             }
+        }
+        if (undertier) {
+            lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.undertier", e.tier())
+                    .withStyle(net.minecraft.ChatFormatting.GOLD));
         }
         if (!any) lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.no_robots"));
         lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.capacity", Format.compact(e.assignedTotal()),
@@ -236,7 +240,6 @@ public class FleetTerminalScreen extends Screen {
             int index = scroll + i;
             if (index >= data.entries().size()) break;
             FleetSyncPayload.Entry e = data.entries().get(index);
-            if (e.tier() > selectedTier) continue;
             int y = top + LIST_Y + i * ROW_H + 2;
             long current = e.assigned()[selectedTier - 1];
             long free = data.free()[selectedTier - 1];

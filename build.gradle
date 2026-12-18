@@ -126,6 +126,9 @@ dependencies {
     localRuntime "maven.modrinth:powah:${powah_version}"
     localRuntime "maven.modrinth:cloth-config:${cloth_config_version}"
     localRuntime "maven.modrinth:guideme:${guideme_version}"
+    // Allthemodium / Vibranium / Unobtainium (tier 5-6 recipes and asteroids)
+    localRuntime "maven.modrinth:allthemodium:${allthemodium_version}"
+    localRuntime "maven.modrinth:geckolib:${geckolib_version}" // needed by allthemodium, not declared by it
     // JEI: browse recipes (targeting beacons, drones).
     // JEI API: optional plugin (com.stellarharvest.compat.jei), JEI is not required at runtime.
     // Jade (optional integration: block tooltips)

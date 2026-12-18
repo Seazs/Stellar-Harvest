@@ -4,7 +4,7 @@
       "type": "neoforge:not",
       "value": {
         "type": "neoforge:tag_empty",
-        "tag": "c:ingots/iron"
+        "tag": "c:ingots/gold"
       }
     },
     {
@@ -30,7 +30,7 @@
       "item": "stellarharvest:targeting_core"
     },
     "M": {
-      "tag": "c:ingots/iron"
+      "tag": "c:ingots/gold"
     }
   },
   "pattern": [
