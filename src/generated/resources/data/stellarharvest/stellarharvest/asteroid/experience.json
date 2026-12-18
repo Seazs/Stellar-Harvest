@@ -1,5 +1,5 @@
 {
-  "beacon_block": "mysticalagriculture:experience_droplet",
+  "beacon_block": "fluid:#c:experience",
   "color": "#9DF55C",
   "output": "mysticalagriculture:experience_droplet",
   "shape": "star",

@@ -17,7 +17,8 @@
   "group": "stellarharvest:targeting_beacon",
   "key": {
     "B": {
-      "item": "mysticalagriculture:experience_droplet"
+      "type": "stellarharvest:fluid_bucket",
+      "tag": "c:experience"
     },
     "C": {
       "item": "stellarharvest:targeting_core"

@@ -4,12 +4,16 @@ import com.stellarharvest.StellarHarvest;
 import com.stellarharvest.block.FleetTerminalBlock;
 import com.stellarharvest.block.OrbitalLauncherBlock;
 import com.stellarharvest.block.OrbitalReceiverBlock;
+import com.stellarharvest.block.TargetingArrayBlock;
 import com.stellarharvest.block.entity.OrbitalLauncherBlockEntity;
 import com.stellarharvest.block.entity.OrbitalReceiverBlockEntity;
 import com.stellarharvest.block.entity.OwnedBlockEntity;
+import com.stellarharvest.block.entity.TargetingArrayBlockEntity;
 import com.stellarharvest.util.Format;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +35,7 @@ public class StellarHarvestJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(Owner.INSTANCE, OwnedBlockEntity.class);
         registration.registerBlockDataProvider(Launcher.INSTANCE, OrbitalLauncherBlockEntity.class);
         registration.registerBlockDataProvider(Receiver.INSTANCE, OrbitalReceiverBlockEntity.class);
+        registration.registerBlockDataProvider(Array.INSTANCE, TargetingArrayBlockEntity.class);
     }
 
     @Override
@@ -38,6 +43,8 @@ public class StellarHarvestJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(Owner.INSTANCE, OrbitalLauncherBlock.class);
         registration.registerBlockComponent(Owner.INSTANCE, OrbitalReceiverBlock.class);
         registration.registerBlockComponent(Owner.INSTANCE, FleetTerminalBlock.class);
+        registration.registerBlockComponent(Owner.INSTANCE, TargetingArrayBlock.class);
+        registration.registerBlockComponent(Array.INSTANCE, TargetingArrayBlock.class);
         registration.registerBlockComponent(Launcher.INSTANCE, OrbitalLauncherBlock.class);
         registration.registerBlockComponent(Receiver.INSTANCE, OrbitalReceiverBlock.class);
     }
@@ -96,6 +103,51 @@ public class StellarHarvestJadePlugin implements IWailaPlugin {
                     stack.getHoverName(), Math.min(100, charge * 100 / cost)));
             tooltip.add(Component.translatable("jade.stellarharvest.charge",
                     Format.compact(charge), Format.compact(cost)).withStyle(ChatFormatting.GRAY));
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+    }
+
+    enum Array implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+        INSTANCE;
+
+        private static final ResourceLocation UID = StellarHarvest.id("array");
+
+        @Override
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getBlockEntity() instanceof TargetingArrayBlockEntity array)) return;
+            ListTag scans = new ListTag();
+            for (int i = 0; i < TargetingArrayBlockEntity.CHANNELS; i++) {
+                TargetingArrayBlockEntity.Channel ch = array.channel(i);
+                int status = ch.status();
+                if (status != TargetingArrayBlockEntity.STATUS_SCANNING && status != TargetingArrayBlockEntity.STATUS_NO_ENERGY) {
+                    continue;
+                }
+                CompoundTag scan = new CompoundTag();
+                scan.put("Item", array.inventory().getStackInSlot(i).copyWithCount(1)
+                        .saveOptional(accessor.getLevel().registryAccess()));
+                scan.putInt("Progress", ch.progress());
+                scan.putBoolean("Stalled", status == TargetingArrayBlockEntity.STATUS_NO_ENERGY);
+                scans.add(scan);
+            }
+            data.put("Scans", scans);
+        }
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            for (Tag t : accessor.getServerData().getList("Scans", Tag.TAG_COMPOUND)) {
+                CompoundTag scan = (CompoundTag) t;
+                ItemStack stack = ItemStack.parseOptional(accessor.getLevel().registryAccess(), scan.getCompound("Item"));
+                Component line = Component.translatable("jade.stellarharvest.scanning", stack.getHoverName(),
+                        scan.getInt("Progress") / 10);
+                tooltip.add(scan.getBoolean("Stalled")
+                        ? line.copy().append(" ").append(Component.translatable("gui.stellarharvest.array.no_energy"))
+                                .withStyle(ChatFormatting.RED)
+                        : line);
+            }
         }
 
         @Override

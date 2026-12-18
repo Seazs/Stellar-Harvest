@@ -4,6 +4,7 @@ import com.stellarharvest.asteroid.Asteroid;
 import com.stellarharvest.asteroid.AsteroidResolver;
 import com.stellarharvest.registry.ModDataComponents;
 import com.stellarharvest.registry.ModRegistries;
+import com.stellarharvest.orbit.AsteroidClass;
 import com.stellarharvest.orbit.FleetMath;
 import com.stellarharvest.util.Format;
 import java.util.List;
@@ -53,8 +54,11 @@ public class TargetingBeaconItem extends Item {
             tooltip.add(Component.translatable("tooltip.stellarharvest.beacon.target", name).withStyle(ChatFormatting.AQUA));
             int tier = asteroid.get().tier();
             tooltip.add(Component.translatable("info.stellarharvest.beacon.tier", tier, tier).withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.translatable("info.stellarharvest.beacon.capacity", Format.compact(FleetMath.capacity(1)))
+            tooltip.add(Component.translatable("info.stellarharvest.beacon.capacity",
+                    Format.compact(AsteroidClass.FRAGMENT.capacity()), Format.compact(AsteroidClass.LEGENDARY.capacity()))
                     .withStyle(ChatFormatting.GOLD));
+            tooltip.add(Component.translatable("info.stellarharvest.beacon.scan_time",
+                    Format.compact(FleetMath.scanTicks(tier) / 20.0)).withStyle(ChatFormatting.GRAY));
             tooltip.add(Component.translatable("info.stellarharvest.install_cost", Format.compact(FleetMath.launchCost(tier)))
                     .withStyle(ChatFormatting.GRAY));
         } else {

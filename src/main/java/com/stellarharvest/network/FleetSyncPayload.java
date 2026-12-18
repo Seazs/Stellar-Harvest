@@ -5,6 +5,7 @@ import com.stellarharvest.Tiers;
 import com.stellarharvest.asteroid.Asteroid;
 import com.stellarharvest.asteroid.AsteroidResolver;
 import com.stellarharvest.block.entity.FleetTerminalBlockEntity;
+import com.stellarharvest.orbit.AsteroidClass;
 import com.stellarharvest.orbit.Fleet;
 import com.stellarharvest.orbit.FleetMath;
 import com.stellarharvest.orbit.OrbitalData;
@@ -31,11 +32,17 @@ public record FleetSyncPayload(BlockPos pos, boolean open, boolean canEdit, Stri
             StreamCodec.ofMember(FleetSyncPayload::write, FleetSyncPayload::read);
 
     /**
-     * One unlocked asteroid: robots assigned per robot tier (index tier-1), installed beacons, robot capacity,
-     * total mining power, items/s.
+     * One unlocked resource: robots assigned per robot tier (index tier-1), asteroids found per class
+     * (index {@link AsteroidClass#id()}), robot capacity, total mining power, items/s.
      */
-    public record Entry(ResourceLocation id, ItemStack icon, int tier, long[] assigned, int beacons, long capacity,
+    public record Entry(ResourceLocation id, ItemStack icon, int tier, long[] assigned, int[] classes, long capacity,
             double power, double rate) {
+        public int asteroidCount() {
+            int sum = 0;
+            for (int n : classes) sum += n;
+            return sum;
+        }
+
         public long assignedTotal() {
             long sum = 0;
             for (long n : assigned) sum += n;
@@ -67,7 +74,7 @@ public record FleetSyncPayload(BlockPos pos, boolean open, boolean canEdit, Stri
                 long[] assigned = new long[Tiers.MAX];
                 for (int t = 1; t <= Tiers.MAX; t++) assigned[t - 1] = fleet.assigned(id, t);
                 double power = FleetMath.power(fleet, id, asteroid);
-                entries.add(new Entry(id, icon, asteroid.tier(), assigned, fleet.beacons(id), fleet.capacity(id),
+                entries.add(new Entry(id, icon, asteroid.tier(), assigned, fleet.classCounts(id), fleet.capacity(id),
                         power, FleetMath.rate(power, asteroid.tier())));
             }
             entries.sort(Comparator.comparingInt(Entry::tier).thenComparing(e -> e.id().toString()));
@@ -89,7 +96,7 @@ public record FleetSyncPayload(BlockPos pos, boolean open, boolean canEdit, Stri
             ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, e.icon);
             buf.writeVarInt(e.tier);
             buf.writeLongArray(e.assigned);
-            buf.writeVarInt(e.beacons);
+            buf.writeVarIntArray(e.classes);
             buf.writeVarLong(e.capacity);
             buf.writeDouble(e.power);
             buf.writeDouble(e.rate);
@@ -108,7 +115,7 @@ public record FleetSyncPayload(BlockPos pos, boolean open, boolean canEdit, Stri
         List<Entry> entries = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
             entries.add(new Entry(buf.readResourceLocation(), ItemStack.OPTIONAL_STREAM_CODEC.decode(buf),
-                    buf.readVarInt(), buf.readLongArray(), buf.readVarInt(), buf.readVarLong(),
+                    buf.readVarInt(), buf.readLongArray(), buf.readVarIntArray(), buf.readVarLong(),
                     buf.readDouble(), buf.readDouble()));
         }
         return new FleetSyncPayload(pos, open, canEdit, ownerName, hasReceiver, robots, free, entries);

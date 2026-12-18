@@ -1,5 +1,7 @@
 package com.stellarharvest.gametest;
 
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import com.stellarharvest.block.OwnedMachineBlock;
 import com.stellarharvest.block.entity.TargetingArrayBlockEntity;
 import com.stellarharvest.StellarHarvest;
@@ -7,9 +9,11 @@ import com.stellarharvest.asteroid.Asteroid;
 import com.stellarharvest.asteroid.AsteroidResolver;
 import com.stellarharvest.block.entity.OrbitalLauncherBlockEntity;
 import com.stellarharvest.block.entity.OrbitalReceiverBlockEntity;
+import com.stellarharvest.orbit.AsteroidClass;
 import com.stellarharvest.orbit.Fleet;
 import com.stellarharvest.orbit.FleetMath;
 import com.stellarharvest.orbit.OrbitalData;
+import com.stellarharvest.recipe.FluidBucketIngredient;
 import com.stellarharvest.registry.ModBlocks;
 import com.stellarharvest.registry.ModItems;
 import com.stellarharvest.registry.ModRegistries;
@@ -18,12 +22,17 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -67,6 +76,42 @@ public final class StellarHarvestGameTests {
         });
     }
 
+    /** No rate cap: with energy fed fast enough, a whole stack of drones launches in a single tick. */
+    @GameTest(template = EMPTY)
+    public static void launcherLaunchesWholeStackInOneTick(GameTestHelper helper) {
+        UUID owner = UUID.randomUUID();
+        helper.setBlock(MACHINE, ModBlocks.ORBITAL_LAUNCHER.get());
+        OrbitalLauncherBlockEntity launcher = helper.getBlockEntity(MACHINE);
+        launcher.setOwner(owner, "test");
+        int fed = launcher.energy().receiveEnergy(50_000_000, false);
+        helper.assertTrue(fed == 50_000_000, "the launcher should accept 50M FE in one go, got " + fed);
+        launcher.automationInventory().insertItem(0, new ItemStack(ModItems.drone(1), 64), false);
+        launcher.serverTick(helper.getLevel());
+        Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
+        helper.assertTrue(fleet.robots(1) == 64, "64 drones should launch in one tick, got " + fleet.robots(1));
+        helper.assertTrue(launcher.energy().getEnergyStored() == 50_000_000 - 64 * FleetMath.launchCost(1),
+                "each drone should cost exactly its launch cost");
+        helper.succeed();
+    }
+
+    /** The experience beacon takes any liquid experience bucket: the ingredient matches buckets of a fluid tag. */
+    @GameTest(template = EMPTY)
+    public static void fluidBucketIngredientMatchesTaggedBuckets(GameTestHelper helper) {
+        FluidBucketIngredient water = new FluidBucketIngredient(Tags.Fluids.WATER);
+        helper.assertTrue(water.test(new ItemStack(Items.WATER_BUCKET)), "a water bucket should match c:water");
+        helper.assertFalse(water.test(new ItemStack(Items.BUCKET)), "an empty bucket must not match");
+        helper.assertFalse(water.test(new ItemStack(Items.LAVA_BUCKET)), "a lava bucket must not match c:water");
+        helper.assertTrue(water.getItems().anyMatch(stack -> stack.is(Items.WATER_BUCKET)), "JEI should list the water bucket");
+        helper.assertTrue(water.toVanilla().test(new ItemStack(Items.WATER_BUCKET)), "the vanilla wrapper should match too");
+        // the exact JSON shape the beacon recipes use must load
+        JsonObject json = new JsonObject();
+        json.addProperty("type", StellarHarvest.id("fluid_bucket").toString());
+        json.addProperty("tag", "c:water");
+        Ingredient parsed = Ingredient.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        helper.assertTrue(parsed.test(new ItemStack(Items.WATER_BUCKET)), "the recipe JSON should parse into the ingredient");
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY)
     public static void launcherShowsActiveState(GameTestHelper helper) {
         helper.setBlock(MACHINE, ModBlocks.ORBITAL_LAUNCHER.get());
@@ -85,21 +130,116 @@ public final class StellarHarvestGameTests {
         });
     }
 
-    @GameTest(template = EMPTY)
-    public static void arrayInstallsBeacons(GameTestHelper helper) {
+    /** Stone is tier 1: one scan lasts 8 s (160 ticks), so two beacons only finish in time if scanned in parallel. */
+    @GameTest(template = EMPTY, timeoutTicks = 240)
+    public static void arrayScansInParallel(GameTestHelper helper) {
         UUID owner = UUID.randomUUID();
+        ResourceLocation stone = StellarHarvest.id("stone");
         helper.setBlock(MACHINE, ModBlocks.TARGETING_ARRAY.get());
         TargetingArrayBlockEntity array = helper.getBlockEntity(MACHINE);
         array.setOwner(owner, "test");
-        array.inventory().setStackInSlot(0,
-                ModItems.TARGETING_BEACON.get().forTarget(StellarHarvest.id("iron")).copyWithCount(2));
-        for (int i = 0; i < 10; i++) array.energy().receiveEnergy(1_000_000, false); // 2 beacons of iron's tier
+        array.energy().receiveEnergy(1_000_000, false);
+        ItemStack beacon = ModItems.TARGETING_BEACON.get().forTarget(stone);
+        array.automationInventory().insertItem(0, beacon.copy(), false);
+        array.automationInventory().insertItem(1, beacon.copy(), false);
         Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
+        helper.runAfterDelay(20, () -> helper.assertBlockProperty(MACHINE, OwnedMachineBlock.ACTIVE, true));
         helper.succeedWhen(() -> {
-            helper.assertTrue(fleet.beacons(StellarHarvest.id("iron")) == 2, "both beacons should be installed");
-            helper.assertTrue(fleet.capacity(StellarHarvest.id("iron")) == 2 * FleetMath.capacity(1), "wrong capacity");
-            helper.assertTrue(array.inventory().getStackInSlot(0).isEmpty(), "beacons not consumed");
+            helper.assertTrue(fleet.asteroidCount(stone) == 2, "both beacons should be scanned");
+            helper.assertTrue(fleet.asteroids(stone).get(0) != AsteroidClass.FRAGMENT, "first asteroid cannot be a Fragment");
+            helper.assertTrue(array.inventory().getStackInSlot(0).isEmpty() && array.inventory().getStackInSlot(1).isEmpty(),
+                    "beacons not consumed");
+            helper.assertTrue(array.channel(0).lastClass() != null && array.channel(0).serial() == 1, "result not recorded");
         });
+    }
+
+    /** An array saved before scan channels (1 inventory slot) must load with 3 channels and keep its beacon. */
+    @GameTest(template = EMPTY)
+    public static void oldArrayLoadsWithChannels(GameTestHelper helper) {
+        helper.setBlock(MACHINE, ModBlocks.TARGETING_ARRAY.get());
+        TargetingArrayBlockEntity array = helper.getBlockEntity(MACHINE);
+        var registries = helper.getLevel().registryAccess();
+        ItemStackHandler oldInventory = new ItemStackHandler(1);
+        oldInventory.setStackInSlot(0, ModItems.TARGETING_BEACON.get().forTarget(StellarHarvest.id("stone")));
+        CompoundTag old = new CompoundTag();
+        old.put("Inventory", oldInventory.serializeNBT(registries));
+        old.putLong("Progress", 1_000);
+        array.loadWithComponents(old, registries);
+        helper.assertTrue(array.inventory().getSlots() == TargetingArrayBlockEntity.CHANNELS, "array should have 3 channels");
+        helper.assertTrue(!array.inventory().getStackInSlot(0).isEmpty(), "the old beacon should be kept");
+        array.serverTick(helper.getLevel());
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void arrayRefundsRemovedBeacon(GameTestHelper helper) {
+        helper.setBlock(MACHINE, ModBlocks.TARGETING_ARRAY.get());
+        TargetingArrayBlockEntity array = helper.getBlockEntity(MACHINE);
+        array.setOwner(UUID.randomUUID(), "test");
+        array.energy().receiveEnergy(100_000, false);
+        array.inventory().setStackInSlot(0, ModItems.TARGETING_BEACON.get().forTarget(StellarHarvest.id("stone")));
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(array.energy().getEnergyStored() < 100_000, "the scan should draw energy as it goes");
+            helper.assertTrue(array.channel(0).progress() > 0, "the scan should progress");
+            array.inventory().setStackInSlot(0, ItemStack.EMPTY);
+            helper.runAfterDelay(2, () -> {
+                helper.assertTrue(array.energy().getEnergyStored() == 100_000, "removing the beacon should refund the energy");
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = EMPTY)
+    public static void asteroidClassRolls(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(42);
+        int[] counts = new int[AsteroidClass.values().length];
+        for (int i = 0; i < 20_000; i++) {
+            helper.assertTrue(AsteroidClass.roll(random, true) != AsteroidClass.FRAGMENT, "first roll gave a Fragment");
+            counts[AsteroidClass.roll(random, false).id()]++;
+        }
+        for (AsteroidClass c : AsteroidClass.values()) {
+            helper.assertTrue(counts[c.id()] > 0, c + " never rolled");
+        }
+        double legendary = counts[AsteroidClass.LEGENDARY.id()] / 20_000.0;
+        helper.assertTrue(legendary > 0.008 && legendary < 0.025, "Legendary chance off: " + legendary);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void dronesFillRichestAsteroidsFirst(GameTestHelper helper) {
+        Registry<Asteroid> registry = helper.getLevel().registryAccess().registryOrThrow(ModRegistries.ASTEROID);
+        ResourceLocation stone = StellarHarvest.id("stone");
+        Asteroid asteroid = registry.get(stone);
+        Fleet fleet = new Fleet();
+        fleet.addAsteroid(stone, AsteroidClass.FRAGMENT);
+        fleet.addAsteroid(stone, AsteroidClass.LEGENDARY);
+        long fragment = AsteroidClass.FRAGMENT.capacity(), legendary = AsteroidClass.LEGENDARY.capacity();
+        helper.assertTrue(fleet.capacity(stone) == fragment + legendary, "capacity should add up");
+        double p = FleetMath.robotPower(asteroid.tier(), asteroid.tier());
+        fleet.addRobots(asteroid.tier(), fragment + legendary);
+        fleet.setAssigned(stone, asteroid.tier(), legendary);
+        helper.assertTrue(Math.abs(FleetMath.power(fleet, stone, asteroid) - legendary * p * AsteroidClass.LEGENDARY.richness()) < 1e-6,
+                "drones should go to the Legendary asteroid first");
+        fleet.setAssigned(stone, asteroid.tier(), fragment + legendary);
+        double expected = legendary * p * AsteroidClass.LEGENDARY.richness() + fragment * p * AsteroidClass.FRAGMENT.richness();
+        helper.assertTrue(Math.abs(FleetMath.power(fleet, stone, asteroid) - expected) < 1e-6, "overflow should go to the Fragment");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oldBeaconCountsBecomeStandardAsteroids(GameTestHelper helper) {
+        ResourceLocation iron = StellarHarvest.id("iron");
+        CompoundTag old = new CompoundTag();
+        CompoundTag beacons = new CompoundTag();
+        beacons.putInt(iron.toString(), 3);
+        old.put("Beacons", beacons);
+        Fleet fleet = Fleet.load(old);
+        helper.assertTrue(fleet.asteroidCount(iron) == 3, "3 beacons should give 3 asteroids");
+        helper.assertTrue(fleet.capacity(iron) == 3 * AsteroidClass.STANDARD.capacity(), "old asteroids should be Standard");
+        fleet.addAsteroid(iron, AsteroidClass.MOTHERLODE);
+        Fleet reloaded = Fleet.load(fleet.save());
+        helper.assertTrue(reloaded.asteroids(iron).equals(fleet.asteroids(iron)), "classes should survive a save");
+        helper.succeed();
     }
 
     @GameTest(template = EMPTY)
@@ -116,7 +256,7 @@ public final class StellarHarvestGameTests {
     public static void beaconsCapAssignment(GameTestHelper helper) {
         Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(UUID.randomUUID());
         ResourceLocation iron = StellarHarvest.id("iron");
-        long perBeacon = FleetMath.capacity(1);
+        long perBeacon = AsteroidClass.STANDARD.capacity();
         fleet.unlock(iron);
         fleet.addRobots(1, perBeacon * 3);
         fleet.addRobots(2, 5);
@@ -124,7 +264,7 @@ public final class StellarHarvestGameTests {
         helper.assertTrue(fleet.assignedOn(iron) == perBeacon, "assignment should stop at one beacon's capacity");
         fleet.setAssigned(iron, 2, 5);
         helper.assertTrue(fleet.assigned(iron, 2) == 0, "full asteroid should refuse more robots");
-        fleet.addBeacons(iron, 1);
+        fleet.addStandardAsteroids(iron, 1);
         fleet.setAssigned(iron, 1, perBeacon * 3);
         helper.assertTrue(fleet.assignedOn(iron) == perBeacon * 2, "second beacon should double the capacity");
         // a fleet saved with more robots than its beacons allow gets trimmed, weakest tiers first
@@ -142,7 +282,7 @@ public final class StellarHarvestGameTests {
         UUID owner = UUID.randomUUID();
         OrbitalData data = OrbitalData.get(helper.getLevel().getServer());
         Fleet fleet = data.fleet(owner);
-        fleet.addBeacons(StellarHarvest.id("iron"), 16);
+        fleet.addStandardAsteroids(StellarHarvest.id("iron"), 16);
         fleet.addRobots(3, 1000);
         fleet.setAssigned(StellarHarvest.id("iron"), 3, 1000);
 
@@ -284,7 +424,7 @@ public final class StellarHarvestGameTests {
     public static void brokenReceiverKeepsBuffer(GameTestHelper helper) {
         UUID owner = UUID.randomUUID();
         Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
-        fleet.addBeacons(StellarHarvest.id("iron"), 16);
+        fleet.addStandardAsteroids(StellarHarvest.id("iron"), 16);
         fleet.addRobots(3, 1000);
         fleet.setAssigned(StellarHarvest.id("iron"), 3, 1000);
 

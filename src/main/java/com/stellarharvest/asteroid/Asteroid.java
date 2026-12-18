@@ -10,7 +10,8 @@ import com.stellarharvest.Tiers;
  *
  * @param output      produced item: an item id ({@code minecraft:coal}) or an item tag ({@code #c:ingots/iron})
  * @param tier        resource tier (1..6); a robot of tier N mines tiers <= N
- * @param beaconBlock block (or item) used to craft the targeting beacon (item id or {@code #tag})
+ * @param beaconBlock block (or item) used to craft the targeting beacon (item id, {@code #tag},
+ *                    or {@code fluid:#tag} for any bucket of a fluid in that fluid tag)
  * @param shape       icon drawn on the targeting beacon
  * @param color       RGB tint of that icon
  */

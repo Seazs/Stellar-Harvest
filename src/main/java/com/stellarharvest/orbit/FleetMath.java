@@ -5,6 +5,7 @@ import com.stellarharvest.asteroid.Asteroid;
 import com.stellarharvest.asteroid.AsteroidResolver;
 import com.stellarharvest.config.ServerConfig;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,9 +28,11 @@ public final class FleetMath {
         return (long) Math.min(Long.MAX_VALUE, base * Math.pow(mult, resourceTier - 1));
     }
 
-    /** Robots an asteroid can hold with {@code beacons} installed. */
-    public static long capacity(int beacons) {
-        return (long) beacons * ServerConfig.get(ServerConfig.ROBOTS_PER_BEACON);
+    /** Ticks needed to scan a beacon of {@code tier} (when the array has enough energy). */
+    public static int scanTicks(int tier) {
+        double seconds = ServerConfig.get(ServerConfig.SCAN_TIME_SECONDS)
+                * Math.pow(ServerConfig.get(ServerConfig.SCAN_TIME_MULTIPLIER), tier - 1);
+        return (int) Math.max(1, Math.min(Integer.MAX_VALUE, Math.round(seconds * 20)));
     }
 
     /** Power of one robot on an asteroid of its own tier. */
@@ -56,11 +59,30 @@ public final class FleetMath {
         return robotTier < resourceTier;
     }
 
-    /** Mining power on one asteroid = sum of assigned robots * their power on it. */
+    /**
+     * Mining power on one resource = sum over its assigned robots of their power * the richness of the asteroid
+     * they work on. Robots fill the richest asteroids first, strongest robots first. Robots beyond the
+     * resource's capacity (until trimmed) mine nothing.
+     */
     public static double power(Fleet fleet, ResourceLocation id, Asteroid asteroid) {
+        List<AsteroidClass> found = new ArrayList<>(fleet.asteroids(id));
+        found.sort(Comparator.comparingDouble(AsteroidClass::richness).reversed());
+        List<Integer> tiers = new ArrayList<>();
+        for (int tier = 1; tier <= Tiers.MAX; tier++) tiers.add(tier);
+        tiers.sort(Comparator.comparingDouble((Integer t) -> robotPower(t, asteroid.tier())).reversed());
         double power = 0;
-        for (int tier = 1; tier <= Tiers.MAX; tier++) {
-            power += fleet.assigned(id, tier) * robotPower(tier, asteroid.tier());
+        int index = 0;
+        long room = found.isEmpty() ? 0 : found.get(0).capacity();
+        for (int tier : tiers) {
+            long left = fleet.assigned(id, tier);
+            double perRobot = robotPower(tier, asteroid.tier());
+            while (left > 0 && index < found.size()) {
+                long taken = Math.min(left, room);
+                power += taken * perRobot * found.get(index).richness();
+                left -= taken;
+                room -= taken;
+                if (room <= 0 && ++index < found.size()) room = found.get(index).capacity();
+            }
         }
         return power;
     }

@@ -54,10 +54,18 @@ public final class FleetInfo {
         lines.add(Component.translatable("tooltip.stellarharvest.beacon.target", outputName));
         lines.add(Component.translatable("info.stellarharvest.beacon.tier", tier, tier));
         lines.add(Component.translatable("info.stellarharvest.install_cost", Format.compact(FleetMath.launchCost(tier))));
-        lines.add(Component.translatable("info.stellarharvest.beacon.capacity", Format.compact(FleetMath.capacity(1))));
+        lines.add(Component.translatable("info.stellarharvest.beacon.scan_time", Format.compact(FleetMath.scanTicks(tier) / 20.0)));
         lines.add(Component.translatable("info.stellarharvest.beacon.energy", Format.compact(FleetMath.energyPerItem(tier))));
         lines.add(Component.empty());
-        long perBeacon = FleetMath.capacity(1);
+        lines.add(Component.translatable("info.stellarharvest.beacon.classes"));
+        for (AsteroidClass c : AsteroidClass.values()) {
+            lines.add(Component.translatable("info.stellarharvest.beacon.class_row", c.displayName(),
+                    Format.compact(Math.round(c.chancePercent() * 10) / 10.0), Format.compact(c.capacity()),
+                    Format.compact(c.richness())));
+        }
+        lines.add(Component.translatable("info.stellarharvest.beacon.first"));
+        lines.add(Component.empty());
+        long perBeacon = AsteroidClass.STANDARD.capacity();
         lines.add(Component.translatable("info.stellarharvest.beacon.table", Format.compact(perBeacon)));
         for (int robot = 1; robot <= Tiers.MAX; robot++) {
             lines.add(Component.translatable("info.stellarharvest.beacon.table_row", robot,

@@ -1,6 +1,7 @@
 package com.stellarharvest.client.screen;
 
 import com.stellarharvest.Tiers;
+import com.stellarharvest.orbit.AsteroidClass;
 import com.stellarharvest.orbit.FleetMath;
 import com.stellarharvest.network.FleetActionPayload;
 import com.stellarharvest.network.FleetSyncPayload;
@@ -8,11 +9,14 @@ import com.stellarharvest.network.RequestFleetPayload;
 import com.stellarharvest.network.SetAllocationPayload;
 import com.stellarharvest.util.Format;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -29,6 +33,8 @@ public class FleetTerminalScreen extends Screen {
     private static final int ACTION_W = 40;
 
     private FleetSyncPayload data;
+    /** Resources whose row is expanded to show their asteroids per class. */
+    private final Set<ResourceLocation> expanded = new HashSet<>();
     private int selectedTier = 1;
     private int scroll;
     private int ticks;
@@ -70,8 +76,20 @@ public class FleetTerminalScreen extends Screen {
         return false;
     }
 
+    /** Visible lines: one per resource, plus an asteroid line under each expanded resource. */
+    private record Line(FleetSyncPayload.Entry entry, boolean asteroids) {}
+
+    private List<Line> lines() {
+        List<Line> lines = new ArrayList<>();
+        for (FleetSyncPayload.Entry e : data.entries()) {
+            lines.add(new Line(e, false));
+            if (expanded.contains(e.id())) lines.add(new Line(e, true));
+        }
+        return lines;
+    }
+
     private int maxScroll() {
-        return Math.max(0, data.entries().size() - VISIBLE_ROWS);
+        return Math.max(0, lines().size() - VISIBLE_ROWS);
     }
 
     // ---------------------------------------------------------------- rendering
@@ -83,8 +101,8 @@ public class FleetTerminalScreen extends Screen {
         g.renderOutline(left, top, W, H, 0xFF5A6A8C);
 
         g.drawString(font, title, left + 8, top + 8, 0xFFE6EAF2, false);
-        g.drawString(font, Component.translatable("gui.stellarharvest.terminal.owner", data.ownerName()),
-                left + 8, top + 20, 0xFFAAB4C8, false);
+        ScreenText.fit(g, font, Component.translatable("gui.stellarharvest.terminal.owner", data.ownerName()),
+                left + 8, top + 20, W - 16, 0xFFAAB4C8, false);
         Component receiver = Component.translatable(data.hasReceiver()
                 ? "gui.stellarharvest.terminal.receiver_ok" : "gui.stellarharvest.terminal.receiver_missing");
         g.drawString(font, receiver, left + W - 8 - font.width(receiver), top + 8,
@@ -102,14 +120,15 @@ public class FleetTerminalScreen extends Screen {
             tooltip = renderRows(g, mouseX, mouseY);
         }
 
+        // footer: the controls hint on its own line, so it never runs into the total
         double total = 0;
         for (FleetSyncPayload.Entry e : data.entries()) total += e.rate();
-        g.drawString(font, Component.translatable("gui.stellarharvest.terminal.total", Format.rate(total)),
-                left + 8, top + H - 14, 0xFFAAB4C8, false);
         if (data.canEdit()) {
-            Component hint = Component.translatable("gui.stellarharvest.terminal.hint");
-            g.drawString(font, hint, left + W - 8 - font.width(hint), top + H - 14, 0xFF6C7893, false);
+            ScreenText.fit(g, font, Component.translatable("gui.stellarharvest.terminal.hint"),
+                    left + 8, top + H - 25, W - 16, 0xFF6C7893, false);
         }
+        ScreenText.fit(g, font, Component.translatable("gui.stellarharvest.terminal.total", Format.rate(total)),
+                left + 8, top + H - 13, W - 16, 0xFFAAB4C8, false);
         if (tooltip != null) g.renderComponentTooltip(font, tooltip, mouseX, mouseY);
     }
 
@@ -121,7 +140,8 @@ public class FleetTerminalScreen extends Screen {
             g.fill(x, y, x + TAB_W - 2, y + TAB_H, selected ? 0xFF3A4560 : hover ? 0xFF2C3447 : 0xFF222838);
             g.renderOutline(x, y, TAB_W - 2, TAB_H, selected ? tierColor(t) : 0xFF3A4560);
             String label = "T" + t + " " + Format.compact(data.robots()[t - 1]);
-            g.drawString(font, label, x + (TAB_W - 2 - font.width(label)) / 2, y + 3, tierColor(t), false);
+            ScreenText.fitCentered(g, font, Component.literal(label), x + (TAB_W - 2) / 2, y + 3, TAB_W - 6,
+                    tierColor(t), false);
         }
     }
 
@@ -129,7 +149,8 @@ public class FleetTerminalScreen extends Screen {
         int t = selectedTier;
         Component info = Component.translatable("gui.stellarharvest.terminal.tier_info", t,
                 Format.compact(data.robots()[t - 1]), Format.compact(data.free()[t - 1]));
-        g.drawString(font, info, left + 8, top + INFO_Y + 2, 0xFFE6EAF2, false);
+        int infoWidth = (data.canEdit() ? autoX() - 6 : left + W - 8) - (left + 8);
+        ScreenText.fit(g, font, info, left + 8, top + INFO_Y + 2, infoWidth, 0xFFE6EAF2, false);
         if (data.canEdit()) {
             drawButton(g, autoX(), top + INFO_Y, ACTION_W, Component.translatable("gui.stellarharvest.terminal.auto"), mouseX, mouseY);
             drawButton(g, clearX(), top + INFO_Y, ACTION_W, Component.translatable("gui.stellarharvest.terminal.clear"), mouseX, mouseY);
@@ -138,18 +159,31 @@ public class FleetTerminalScreen extends Screen {
 
     private List<Component> renderRows(GuiGraphics g, int mouseX, int mouseY) {
         List<Component> tooltip = null;
+        List<Line> lines = lines();
         for (int i = 0; i < VISIBLE_ROWS; i++) {
             int index = scroll + i;
-            if (index >= data.entries().size()) break;
-            FleetSyncPayload.Entry e = data.entries().get(index);
+            if (index >= lines.size()) break;
+            Line line = lines.get(index);
+            FleetSyncPayload.Entry e = line.entry();
             int y = top + LIST_Y + i * ROW_H;
+            if (line.asteroids()) {
+                List<Component> t = renderAsteroidLine(g, e, y, mouseX, mouseY);
+                if (t != null) tooltip = t;
+                continue;
+            }
             boolean undertier = FleetMath.isUndertier(selectedTier, e.tier());
 
+            // expand arrow (click the name to show the asteroids)
+            boolean open = expanded.contains(e.id());
+            int ax = left + 3, ay = y + 5;
+            for (int k = 0; k < 3; k++) {
+                if (open) g.fill(ax + k, ay + 1 + k, ax + 5 - k, ay + 2 + k, 0xFF8A94A8);
+                else g.fill(ax + 1 + k, ay + k, ax + 2 + k, ay + 5 - k, 0xFF8A94A8);
+            }
             g.renderItem(e.icon(), left + 8, y);
-            g.drawString(font, font.plainSubstrByWidth(e.icon().getHoverName().getString(), 80), left + 28, y + 4,
-                    0xFFE6EAF2, false);
+            ScreenText.fit(g, font, e.icon().getHoverName(), left + 28, y + 4, 80, 0xFFE6EAF2, false);
             g.drawString(font, "T" + e.tier(), left + 112, y + 4, tierColor(e.tier()), false);
-            // capacity gauge under the name: robots assigned / robots the installed beacons allow
+            // capacity gauge under the name: robots assigned / robots the asteroids found can hold
             long used = e.assignedTotal();
             int gaugeW = 80;
             int filled = e.capacity() <= 0 ? 0 : (int) Math.min(gaugeW, used * gaugeW / e.capacity());
@@ -163,11 +197,14 @@ public class FleetTerminalScreen extends Screen {
             // under-tier robots still mine, at a heavy penalty: shown in orange
             String count = Format.compact(e.assigned()[selectedTier - 1]);
             int center = left + (MINUS_X + BTN + PLUS_X) / 2;
-            g.drawString(font, count, center - font.width(count) / 2, y + 4,
+            ScreenText.fitCentered(g, font, Component.literal(count), center, y + 4, PLUS_X - MINUS_X - BTN - 4,
                     undertier ? 0xFFFFA040 : tierColor(selectedTier), false);
 
             String rate = Format.rate(e.rate());
-            g.drawString(font, rate, left + W - 10 - font.width(rate), y + 4, e.rate() > 0 ? 0xFF4FC3F7 : 0xFF6C7893, false);
+            int rateMax = W - 10 - (PLUS_X + BTN) - 4;
+            int rateWidth = ScreenText.fittedWidth(font, rate, rateMax);
+            ScreenText.fit(g, font, rate, left + W - 10 - rateWidth, y + 4, rateMax,
+                    e.rate() > 0 ? 0xFF4FC3F7 : 0xFF6C7893, false);
 
             if (inside(mouseX, mouseY, left + 6, y, W - 12, ROW_H) && !onRowButton(mouseX, y)) {
                 tooltip = rowTooltip(e);
@@ -175,11 +212,54 @@ public class FleetTerminalScreen extends Screen {
         }
         if (maxScroll() > 0) {
             int trackH = VISIBLE_ROWS * ROW_H;
-            int barH = Math.max(10, trackH * VISIBLE_ROWS / data.entries().size());
+            int barH = Math.max(10, trackH * VISIBLE_ROWS / lines.size());
             int barY = top + LIST_Y + (trackH - barH) * scroll / maxScroll();
             g.fill(left + W - 5, barY, left + W - 3, barY + barH, 0xFF5A6A8C);
         }
         return tooltip;
+    }
+
+    /** Asteroids of one resource: a colored marker and a count per class. */
+    private List<Component> renderAsteroidLine(GuiGraphics g, FleetSyncPayload.Entry e, int y, int mouseX, int mouseY) {
+        g.fill(left + 12, y, left + 13, y + 10, 0xFF3A4560);
+        g.fill(left + 12, y + 9, left + 22, y + 10, 0xFF3A4560);
+        int x = left + 28;
+        int end = left + W - 10;
+        // class names when they fit on the line, otherwise just the counts (names stay in the tooltip)
+        boolean names = asteroidLineWidth(e, true) <= end - x;
+        int gap = names ? 10 : 8;
+        List<Component> tooltip = null;
+        for (AsteroidClass c : AsteroidClass.values()) {
+            int n = e.classes()[c.id()];
+            if (n == 0) continue;
+            int start = x;
+            int color = 0xFF000000 | c.color();
+            g.fill(x, y + 3, x + 6, y + 9, color);
+            g.renderOutline(x, y + 3, 6, 6, 0xFF000000);
+            String label = asteroidLabel(c, n, names);
+            int drawn = ScreenText.fit(g, font, label, x + 9, y + 2, Math.max(0, end - x - 9), color, false);
+            x += 9 + drawn + gap;
+            if (inside(mouseX, mouseY, start, y, x - start, 12)) {
+                tooltip = List.of(c.displayName(),
+                        Component.translatable("gui.stellarharvest.array.tooltip.capacity", Format.compact(c.capacity())),
+                        Component.translatable("gui.stellarharvest.array.tooltip.richness", Format.compact(c.richness())));
+            }
+        }
+        return tooltip;
+    }
+
+    private String asteroidLabel(AsteroidClass c, int count, boolean name) {
+        String n = Format.compact(count);
+        return name ? n + " " + c.displayName().getString() : n;
+    }
+
+    private int asteroidLineWidth(FleetSyncPayload.Entry e, boolean names) {
+        int width = 0;
+        for (AsteroidClass c : AsteroidClass.values()) {
+            int n = e.classes()[c.id()];
+            if (n > 0) width += 9 + font.width(asteroidLabel(c, n, names)) + (names ? 10 : 8);
+        }
+        return width;
     }
 
     private List<Component> rowTooltip(FleetSyncPayload.Entry e) {
@@ -202,9 +282,11 @@ public class FleetTerminalScreen extends Screen {
         }
         if (!any) lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.no_robots"));
         lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.capacity", Format.compact(e.assignedTotal()),
-                Format.compact(e.capacity()), e.beacons()));
+                Format.compact(e.capacity()), e.asteroidCount()));
         lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.power", Format.compact(e.power())));
         lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.rate", Format.rate(e.rate())));
+        lines.add(Component.translatable("gui.stellarharvest.terminal.tooltip.expand")
+                .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         return lines;
     }
 
@@ -225,6 +307,16 @@ public class FleetTerminalScreen extends Screen {
                 return true;
             }
         }
+        List<Line> rows = lines();
+        for (int i = 0; i < VISIBLE_ROWS && scroll + i < rows.size(); i++) {
+            Line line = rows.get(scroll + i);
+            int y = top + LIST_Y + i * ROW_H;
+            if (!line.asteroids() && inside(mouseX, mouseY, left + 2, y, 108, ROW_H)) {
+                if (!expanded.remove(line.entry().id())) expanded.add(line.entry().id());
+                scroll = Mth.clamp(scroll, 0, maxScroll());
+                return true;
+            }
+        }
         if (!data.canEdit()) return super.mouseClicked(mouseX, mouseY, button);
 
         if (inside(mouseX, mouseY, autoX(), top + INFO_Y, ACTION_W, BTN)) {
@@ -236,11 +328,15 @@ public class FleetTerminalScreen extends Screen {
             return true;
         }
 
+        List<Line> lines = lines();
         for (int i = 0; i < VISIBLE_ROWS; i++) {
             int index = scroll + i;
-            if (index >= data.entries().size()) break;
-            FleetSyncPayload.Entry e = data.entries().get(index);
+            if (index >= lines.size()) break;
+            Line line = lines.get(index);
+            if (line.asteroids()) continue;
+            FleetSyncPayload.Entry e = line.entry();
             int y = top + LIST_Y + i * ROW_H + 2;
+            if (!data.canEdit()) continue;
             long current = e.assigned()[selectedTier - 1];
             long free = data.free()[selectedTier - 1];
             long target;

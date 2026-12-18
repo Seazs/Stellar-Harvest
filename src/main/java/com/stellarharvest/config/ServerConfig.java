@@ -1,5 +1,8 @@
 package com.stellarharvest.config;
 
+import com.stellarharvest.orbit.AsteroidClass;
+import java.util.EnumMap;
+import java.util.Map;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Balance values. Synced from server to clients. */
@@ -9,7 +12,6 @@ public final class ServerConfig {
     public static final ModConfigSpec.LongValue LAUNCH_BASE_COST;
     public static final ModConfigSpec.DoubleValue LAUNCH_COST_MULTIPLIER;
     public static final ModConfigSpec.IntValue LAUNCHER_CAPACITY;
-    public static final ModConfigSpec.IntValue LAUNCHER_MAX_INPUT;
 
     public static final ModConfigSpec.IntValue RECEIVER_CAPACITY;
     public static final ModConfigSpec.IntValue RECEIVER_MAX_INPUT;
@@ -20,12 +22,18 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue RECEIVER_EXPORT_STACKS;
 
     public static final ModConfigSpec.DoubleValue BASE_RATE;
-    public static final ModConfigSpec.IntValue ROBOTS_PER_BEACON;
     public static final ModConfigSpec.DoubleValue FLEET_EXPONENT;
     public static final ModConfigSpec.DoubleValue ROBOT_POWER_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue OVERTIER_POWER_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue UNDERTIER_POWER_DIVISOR;
     public static final ModConfigSpec.DoubleValue RESOURCE_TIER_SLOWDOWN;
+
+    public static final ModConfigSpec.DoubleValue SCAN_TIME_SECONDS;
+    public static final ModConfigSpec.DoubleValue SCAN_TIME_MULTIPLIER;
+    public static final ModConfigSpec.BooleanValue BROADCAST_LEGENDARY;
+    public static final Map<AsteroidClass, ModConfigSpec.DoubleValue> CLASS_WEIGHT = new EnumMap<>(AsteroidClass.class);
+    public static final Map<AsteroidClass, ModConfigSpec.IntValue> CLASS_CAPACITY = new EnumMap<>(AsteroidClass.class);
+    public static final Map<AsteroidClass, ModConfigSpec.DoubleValue> CLASS_RICHNESS = new EnumMap<>(AsteroidClass.class);
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -35,9 +43,9 @@ public final class ServerConfig {
                 .defineInRange("baseLaunchCost", 50_000L, 0L, Long.MAX_VALUE);
         LAUNCH_COST_MULTIPLIER = b.comment("Launch cost multiplier per tier above 1 (cost = base * multiplier^(tier-1)).")
                 .defineInRange("launchCostMultiplier", 4.0, 1.0, 100.0);
-        LAUNCHER_CAPACITY = b.defineInRange("energyCapacity", 10_000_000, 1, Integer.MAX_VALUE);
-        LAUNCHER_MAX_INPUT = b.comment("Max FE accepted per tick.")
-                .defineInRange("maxEnergyInput", 1_000_000, 1, Integer.MAX_VALUE);
+        LAUNCHER_CAPACITY = b.comment("Energy buffer (FE), also used by the targeting array. No input limit per tick:",
+                        "the faster it is fed, the faster drones launch.")
+                .defineInRange("energyBuffer", 50_000_000, 1, Integer.MAX_VALUE);
         b.pop();
 
         b.comment("Orbital receiver").push("receiver");
@@ -59,9 +67,8 @@ public final class ServerConfig {
         b.comment("Mining rates. rate(items/s) = baseRate * power^fleetExponent / resourceTierSlowdown^(resourceTier-1)",
                 "where power = sum of assigned robots * robotPowerMultiplier^(min(robotTier, resourceTier)-1)",
                 "                                     * overtierPowerMultiplier^(robotTier - resourceTier, if above)",
-                "                                     / undertierPowerDivisor^(resourceTier - robotTier, if below)").push("mining");
-        ROBOTS_PER_BEACON = b.comment("Robots (any tier) an asteroid can hold per targeting beacon installed on it.")
-                .defineInRange("robotsPerBeacon", 64, 1, 1_000_000);
+                "                                     / undertierPowerDivisor^(resourceTier - robotTier, if below)",
+                "                                     * richness of the asteroid (see scanning.classes)").push("mining");
         BASE_RATE = b.comment("Items/s of one tier 1 robot on a tier 1 asteroid.")
                 .defineInRange("baseRate", 0.01, 0.0, 1_000_000.0);
         FLEET_EXPONENT = b.comment("Fleet size exponent: < 1 diminishing returns, 1 linear, > 1 rewards big fleets.")
@@ -78,10 +85,35 @@ public final class ServerConfig {
                 .defineInRange("resourceTierSlowdown", 2.5, 1.0, 100.0);
         b.pop();
 
+        b.comment("Targeting Array scans: each beacon finds one asteroid of a random class").push("scanning");
+        SCAN_TIME_SECONDS = b.comment("Seconds to scan a tier 1 beacon (with enough energy).")
+                .defineInRange("scanTimeSeconds", 8.0, 0.05, 3600.0);
+        SCAN_TIME_MULTIPLIER = b.comment("Scan time multiplier per tier above 1 (time = seconds * multiplier^(tier-1)).")
+                .defineInRange("scanTimeMultiplier", 1.5, 1.0, 100.0);
+        BROADCAST_LEGENDARY = b.comment("Announce Legendary asteroids to every player on the server.")
+                .define("broadcastLegendary", true);
+        b.comment("Asteroid classes: weight = relative chance, capacity = drones it holds,",
+                "richness = multiplier on the power of the drones mining it.").push("classes");
+        defineClass(b, AsteroidClass.FRAGMENT, 30.0, 32, 0.5);
+        defineClass(b, AsteroidClass.STANDARD, 45.0, 64, 1.0);
+        defineClass(b, AsteroidClass.RICH, 17.0, 96, 2.0);
+        defineClass(b, AsteroidClass.MOTHERLODE, 6.5, 128, 4.0);
+        defineClass(b, AsteroidClass.LEGENDARY, 1.5, 192, 10.0);
+        b.pop();
+        b.pop();
+
         SPEC = b.build();
     }
 
     private ServerConfig() {}
+
+    private static void defineClass(ModConfigSpec.Builder b, AsteroidClass c, double weight, int capacity, double richness) {
+        b.push(c.key());
+        CLASS_WEIGHT.put(c, b.defineInRange("weight", weight, 0.0, 1_000_000.0));
+        CLASS_CAPACITY.put(c, b.defineInRange("capacity", capacity, 1, 1_000_000));
+        CLASS_RICHNESS.put(c, b.defineInRange("richness", richness, 0.0, 1_000_000.0));
+        b.pop();
+    }
 
     /** Reads a value, falling back to its default when the config is not loaded (e.g. client before login). */
     public static <T> T get(ModConfigSpec.ConfigValue<T> value) {

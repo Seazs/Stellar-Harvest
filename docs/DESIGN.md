@@ -9,8 +9,9 @@ generators in ATM10**. That only happens after a massive late-game investment.
 
 ## Core rules (validated 2026-12-13)
 1. **One asteroid per resource type.**
-2. **Unlocking an asteroid**: craft a **targeting beacon** from the material to automate and install it in the
-   Targeting Array. This is done once per resource, and later once per team.
+2. **Finding asteroids**: craft a **targeting beacon** from the material to automate and scan it in the
+   Targeting Array. Each beacon finds one asteroid of that resource (see "Asteroid scanning"); the first one
+   unlocks the resource.
 3. **Drone fleet**: permanent mining drones are launched into orbit. More drones mine faster.
 4. **Explicit fleet assignment** (replaced the earlier weight system): for each drone tier, the player picks how
    many drones work on each unlocked asteroid. The terminal has one tab per tier, ±1/±10/±100 buttons, Auto
@@ -24,12 +25,12 @@ generators in ATM10**. That only happens after a massive late-game investment.
    high-tier drones still mine basic resources faster, but no longer trivialize them. A drone below the
    asteroid's tier keeps its own power, divided by 2 per missing tier (config `undertierPowerDivisor`): a tier 1
    drone mines a tier 4 resource ~300× slower than a tier 4 drone. The beacon (4 storage blocks of the resource)
-   and the per-beacon capacity keep this from short-circuiting progression.
+   and the per-asteroid capacity keep this from short-circuiting progression.
 8. **Crafting difficulty** (beacons and drones) scales with tier.
 9. **Four blocks**:
    - **Orbital Launcher** (FE): launches drones only. The FE cost per launch scales with tier, and the launcher
      itself needs no upgrades. It is a simple block in v1, with a multiblock planned for later.
-   - **Targeting Array** (FE): installs beacons (see "Beacons and capacity").
+   - **Targeting Array** (FE): scans beacons, 3 at a time (see "Asteroid scanning").
    - **Fleet Terminal**: a small block with a dedicated screen to view and manage the fleet: unlocked asteroids,
      drones per tier, assignment and throughput.
    - **Orbital Receiver** (FE): **a single receiver collects all of an owner's production**. Players then move
@@ -42,7 +43,7 @@ generators in ATM10**. That only happens after a massive late-game investment.
 11. **Drones are permanent** once in orbit.
 12. **Output = the form most recipes use**: ingots, gems, redstone dust, coal, **netherite ingots** directly, etc.
 
-## Beacons and capacity (2026-12-13)
+## Beacons and capacity (2026-12-13, replaced by "Asteroid scanning" on 2026-12-18)
 - The **Targeting Array** (4th block) takes beacons, and can be automated. It charges FE (the launch cost of the
   asteroid's tier), then **consumes** the beacon. Removing the beacon before it finishes refunds the energy.
 - The first beacon on an asteroid unlocks it. **Each beacon adds room for 64 drones** of any tier (config
@@ -52,6 +53,44 @@ generators in ATM10**. That only happens after a massive late-game investment.
   grow both.
 - Assignment is capped by capacity. Drones above the cap (after a config change, or in an old world) are
   unassigned, starting with the lowest tiers. In old worlds, each unlocked asteroid counts as 1 beacon.
+
+## Asteroid scanning (validated and implemented 2026-12-18)
+Replaces the "beacon = +64 capacity on one asteroid" model above. Goal: make unlocking a visible, slightly
+lucky moment instead of an energy bar.
+
+- **Targeting Array screen** (mockup "B – telescope" with 3 channels, chosen by the author): three beacon slots
+  (scan channels) on the left, a telescope view of the selected channel on the right, a signal panel and an
+  energy gauge. While scanning, a faint asteroid drifts into a closing reticle and the signal turns from noise
+  into a clean wave. When the scan ends the asteroid found is revealed (flash in the class color, glow, rays for
+  Legendary) with its ore spots tinted in the resource color. Mockups: `python tools/scan_screen_concepts.py .`;
+  in-game textures from `tools/gui_textures.py`.
+- **3 channels per array**, plus as many arrays as you like, all scanning in parallel.
+- **Scan time**: 8 s × 1.5^(tier − 1) (8 s at tier 1, ~61 s at tier 6), config `scanTimeSeconds` /
+  `scanTimeMultiplier`. The FE cost (unchanged) is drawn progressively over the scan; without energy the scan
+  pauses. Removing the beacon mid-scan refunds the energy already spent.
+- **One beacon = one distinct asteroid** ("Iron #1", "Iron #2"…), each with its own drone capacity.
+- **Asteroid classes**, rolled when the scan ends. They must feel like an event, not a ±20 % tweak:
+
+  | Class | Chance | Drone capacity | Richness |
+  |---|---|---|---|
+  | Fragment | 30 % | 32 | ×0.5 |
+  | Standard | 45 % | 64 | ×1 |
+  | Rich | 17 % | 96 | ×2 |
+  | Motherlode | 6.5 % | 128 | ×4 |
+  | Legendary | 1.5 % | 192 | ×10 |
+
+  Richness multiplies the power of the drones working on that asteroid. The first asteroid of a resource is
+  always Standard or better, so an unlock never feels bad. Every find plays a sound; Rich and better also send a
+  chat message to the owner, and Legendary is broadcast to the server (config `broadcastLegendary`). Classes,
+  chances and values live in the server config (`scanning.classes`).
+- **No asteroid removal and no pity timer** (author, 2026-12-18): capacity is unlimited, more beacons always
+  add more, so there is no reason to abandon a poor asteroid or to guarantee rare ones.
+- **Balance kept as today**: diminishing returns apply to the **whole resource**, not per asteroid:
+  rate = baseRate × (Σ drones × robotPower × richness)^0.9 / slowdown^(tier − 1). The resource's capacity is
+  the sum of its asteroids' capacities.
+- **Assignment stays per resource and drone tier**. Inside a resource, drones fill the richest asteroids first.
+- **Terminal**: one line per resource (as today); clicking its name expands a line with its asteroids per class.
+- **Old worlds**: every beacon already installed becomes a Standard asteroid (64 drones, ×1). Nothing is lost.
 
 ## Team progression
 Decisions:
@@ -65,6 +104,8 @@ Delivery plan: **v1 is per player**, with data keyed by an abstract "owner ID" (
 
 ## Energy
 - **Launcher / array**: paid **per launch**, charged up before departure.
+- The launcher has **no speed cap** (2026-12-18): no FE input limit per tick, and it launches as many drones per
+  tick as its energy pays for. Buffer: 50M FE.
   Cost = 50 k FE × 4^(tier − 1): tier 1 = 50 k FE, tier 6 ≈ 51 M FE.
 - **Receiver**: paid **per item received**, based on the resource tier: 50 FE × 2^(tier − 1) per item.
   A big fleet needs a big power plant. Without enough energy, throughput is throttled: production waits in the
@@ -98,6 +139,8 @@ can change them.
   Seeds with several outputs give their MA essence, which players craft into what they need with MA's own recipes:
   nature, dye, coral and the four elementals. Inferium → inferium essence, experience → experience droplets,
   soulium → soulium dust, entro → entro crystal, sky steel → sky steel ingot, mystical flower → Botania flowers.
+- The experience beacon is crafted with **any liquid experience bucket** (fluid tag `c:experience`: Industrial
+  Foregoing, Mob Grinding Utils, PneumaticCraft…) in the corners (author's request, 2026-12-18).
 
 ## Off-ATM10 compatibility
 - Each asteroid references its resource by **common tag** (`#c:ingots/osmium`…). If the tag is empty because the
@@ -144,6 +187,19 @@ can change them.
 - Machines face the player (front texture) and switch to "active" textures while working (launcher/array charging,
   receiver producing).
 - Not in v1: multiblock, FTB Teams, animations, in-game guide (GuideME, planned together with the multiblock).
+
+## Roadmap (2026-12-18)
+- **Phase 1 — first release**: CI GameTests, machine textures, Jade: done. In-game guide (GuideME) and
+  publication: on hold, the author will say when.
+- **Phase 2 — gameplay depth**:
+  1. Asteroid scanning (see above): done.
+  2. Terminal quality of life: search, tier filter, total items/s and FE/s, sort by rate.
+  3. Advancements that guide progression (first asteroid, first tier 6 drone, 1 000 items/s…).
+- **Phase 3 — multiblock launcher**: controller, casing, ports, formed rendering and launch animation; the
+  GuideME guide comes with it.
+- **Phase 4 — multiplayer and modpacks** (later): FTB Teams, admin command, load test and ATM10 balance pass,
+  community translations.
+- Not planned: drone modules, orbital events (author not convinced).
 
 ## Multiblock launcher (later)
 - A **controller** plus a fixed structure of casing blocks, validated by the controller.

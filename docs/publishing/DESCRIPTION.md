@@ -10,8 +10,8 @@ Made for **All The Mods 10** and works in any NeoForge 1.21.1 pack: resources ar
 asteroids for missing mods are hidden.
 
 ## How it works
-1. **Targeting Array**: install a targeting beacon (made from 4 storage blocks of a resource) to unlock that
-   resource's asteroid. Each beacon also adds room for 64 drones on it.
+1. **Targeting Array**: scan targeting beacons (made from 4 storage blocks of a resource), 3 at a time, on a
+   telescope screen. Each beacon finds one asteroid of a random class, from Fragment to Legendary.
 2. **Orbital Launcher**: launch mining drones. There are 6 tiers, from Iron to Unobtainium, and each tier is 4×
    stronger than the last.
 3. **Fleet Terminal**: assign drones to asteroids, or let Auto spread them for you.

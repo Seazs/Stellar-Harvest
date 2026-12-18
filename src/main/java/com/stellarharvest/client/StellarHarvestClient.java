@@ -2,6 +2,7 @@ package com.stellarharvest.client;
 
 import com.stellarharvest.StellarHarvest;
 import com.stellarharvest.client.screen.OrbitalLauncherScreen;
+import com.stellarharvest.client.screen.TargetingArrayScreen;
 import com.stellarharvest.registry.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -23,5 +24,6 @@ public final class StellarHarvestClient {
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.ORBITAL_LAUNCHER.get(), OrbitalLauncherScreen::new);
+        event.register(ModMenus.TARGETING_ARRAY.get(), TargetingArrayScreen::new);
     }
 }

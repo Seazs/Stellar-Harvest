@@ -1,7 +1,5 @@
 package com.stellarharvest.block.entity;
 
-import com.stellarharvest.asteroid.Asteroid;
-import com.stellarharvest.asteroid.AsteroidResolver;
 import com.stellarharvest.config.ServerConfig;
 import com.stellarharvest.item.MiningDroneItem;
 import com.stellarharvest.item.TargetingBeaconItem;
@@ -10,13 +8,11 @@ import com.stellarharvest.orbit.Fleet;
 import com.stellarharvest.orbit.FleetMath;
 import com.stellarharvest.orbit.OrbitalData;
 import com.stellarharvest.registry.ModBlockEntities;
-import com.stellarharvest.registry.ModRegistries;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -26,15 +22,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-/**
- * Charges FE, then sends the item in its slot to orbit. The launcher takes mining drones (added to the fleet);
- * its subclass {@link TargetingArrayBlockEntity} takes targeting beacons (installed on their asteroid).
- */
+/** Charges FE, then sends the mining drone in its slot to orbit (added to the owner's fleet). */
 public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements MenuProvider {
     public static final int STATUS_IDLE = 0;
     public static final int STATUS_CHARGING = 1;
@@ -55,7 +47,7 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
     };
     private final IItemHandler automationInventory = new InsertOnlyItemHandler(inventory);
     private final MachineEnergyStorage energy = new MachineEnergyStorage(
-            ServerConfig.get(ServerConfig.LAUNCHER_CAPACITY), ServerConfig.get(ServerConfig.LAUNCHER_MAX_INPUT), this::setChanged);
+            ServerConfig.get(ServerConfig.LAUNCHER_CAPACITY), ServerConfig.get(ServerConfig.LAUNCHER_CAPACITY), this::setChanged);
 
     private long progress;
     private long cost;
@@ -69,7 +61,6 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
                 case 1 -> energy.getMaxEnergyStored();
                 case 2 -> cost <= 0 ? 0 : (int) Math.min(1000, progress * 1000 / cost);
                 case 3 -> status;
-                case 4 -> isBeaconArray() ? 1 : 0;
                 default -> 0;
             };
         }
@@ -79,21 +70,12 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
 
         @Override
         public int getCount() {
-            return 5;
+            return 4;
         }
     };
 
     public OrbitalLauncherBlockEntity(BlockPos pos, BlockState state) {
-        this(ModBlockEntities.ORBITAL_LAUNCHER.get(), pos, state);
-    }
-
-    protected OrbitalLauncherBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-        super(type, pos, state);
-    }
-
-    /** Anything either machine can take (client-side menu slot filter; the server checks {@link #accepts}). */
-    public static boolean isLaunchable(ItemStack stack) {
-        return isDrone(stack) || isBeacon(stack);
+        super(ModBlockEntities.ORBITAL_LAUNCHER.get(), pos, state);
     }
 
     public static boolean isDrone(ItemStack stack) {
@@ -107,10 +89,6 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
     /** Items this machine processes. */
     public boolean accepts(ItemStack stack) {
         return isDrone(stack);
-    }
-
-    protected boolean isBeaconArray() {
-        return false;
     }
 
     public ItemStackHandler inventory() {
@@ -143,20 +121,7 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
         OrbitalData orbit = OrbitalData.get(level.getServer());
         Fleet fleet = orbit.fleet(owner());
 
-        int tier;
-        ResourceLocation target = null;
-        if (stack.getItem() instanceof MiningDroneItem drone) {
-            tier = drone.tier();
-        } else {
-            target = TargetingBeaconItem.target(stack);
-            Asteroid asteroid = target == null ? null
-                    : level.registryAccess().registryOrThrow(ModRegistries.ASTEROID).get(target);
-            if (asteroid == null || !AsteroidResolver.isAvailable(asteroid)) {
-                reset(STATUS_INVALID_TARGET);
-                return;
-            }
-            tier = asteroid.tier();
-        }
+        int tier = ((MiningDroneItem) stack.getItem()).tier();
 
         long newCost = FleetMath.launchCost(tier);
         if (newCost != cost) {
@@ -164,18 +129,18 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
             if (progress > cost) refund(progress - cost);
         }
         status = STATUS_CHARGING;
-        if (progress < cost) {
-            progress += energy.consume(cost - progress);
-        }
-        if (progress >= cost) {
-            if (target != null) {
-                fleet.unlock(target);
-            } else {
-                fleet.addRobot(tier);
-            }
-            orbit.setDirty();
+        // no rate cap: launch as many drones of the stack as the stored energy pays for this tick
+        int launched = 0;
+        while (!inventory.getStackInSlot(0).isEmpty()) {
+            if (progress < cost) progress += energy.consume(cost - progress);
+            if (progress < cost) break;
+            fleet.addRobot(tier);
             inventory.extractItem(0, 1, false);
             progress -= cost;
+            launched++;
+        }
+        if (launched > 0) {
+            orbit.setDirty();
             level.playSound(null, worldPosition, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 1.0f, 0.8f);
         }
         setChanged();

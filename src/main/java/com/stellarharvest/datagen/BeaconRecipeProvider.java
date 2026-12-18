@@ -24,6 +24,8 @@ import net.minecraft.data.PackOutput;
  * When the storage block tag is empty, a fallback recipe uses the resource itself in the corners.
  */
 public final class BeaconRecipeProvider implements DataProvider {
+    /** Corner spec {@code fluid:#ns:tag}: the bucket of any fluid in that fluid tag. */
+    public static final String FLUID_PREFIX = "fluid:#";
     private final PackOutput.PathProvider recipes;
 
     public BeaconRecipeProvider(PackOutput output) {
@@ -87,7 +89,9 @@ public final class BeaconRecipeProvider implements DataProvider {
         for (String spec : specs) {
             if (seen.contains(spec)) continue;
             seen.add(spec);
-            if (spec.startsWith("#")) {
+            if (spec.startsWith(FLUID_PREFIX)) {
+                continue; // fluid tags cannot be checked by a load condition: the ingredient simply matches nothing
+            } else if (spec.startsWith("#")) {
                 JsonObject not = new JsonObject();
                 not.addProperty("type", "neoforge:not");
                 not.add("value", tagEmpty(spec.substring(1)));
@@ -111,7 +115,11 @@ public final class BeaconRecipeProvider implements DataProvider {
 
     private static JsonObject ingredient(String spec) {
         JsonObject json = new JsonObject();
-        if (spec.startsWith("#")) json.addProperty("tag", spec.substring(1));
+        if (spec.startsWith(FLUID_PREFIX)) {
+            // any bucket of a fluid in the tag (every mod's liquid experience bucket, for instance)
+            json.addProperty("type", StellarHarvest.id("fluid_bucket").toString());
+            json.addProperty("tag", spec.substring(FLUID_PREFIX.length()));
+        } else if (spec.startsWith("#")) json.addProperty("tag", spec.substring(1));
         else json.addProperty("item", spec);
         return json;
     }

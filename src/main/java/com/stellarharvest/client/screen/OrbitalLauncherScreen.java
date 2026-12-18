@@ -66,11 +66,10 @@ public class OrbitalLauncherScreen extends AbstractContainerScreen<OrbitalLaunch
             case OrbitalLauncherBlockEntity.STATUS_ALREADY_UNLOCKED -> Component.translatable("gui.stellarharvest.launcher.already_unlocked");
             case OrbitalLauncherBlockEntity.STATUS_INVALID_TARGET -> Component.translatable("gui.stellarharvest.launcher.invalid_target");
             case OrbitalLauncherBlockEntity.STATUS_NO_OWNER -> Component.translatable("gui.stellarharvest.launcher.no_owner");
-            default -> Component.translatable(menu.isBeaconArray()
-                    ? "gui.stellarharvest.array.idle" : "gui.stellarharvest.launcher.idle");
+            default -> Component.translatable("gui.stellarharvest.launcher.idle");
         };
         int color = menu.status() == OrbitalLauncherBlockEntity.STATUS_CHARGING || menu.status() == OrbitalLauncherBlockEntity.STATUS_IDLE
                 ? 0xFFAAB4C8 : 0xFFFF6B6B;
-        g.drawString(font, status, 30, 60, color, false);
+        ScreenText.fit(g, font, status, 30, 60, imageWidth - 36, color, false);
     }
 }

@@ -1,9 +1,11 @@
 package com.stellarharvest.orbit;
 
 import com.stellarharvest.Tiers;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -16,13 +18,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Orbital state of one owner: beacons installed per asteroid (an asteroid is unlocked by its first beacon,
- * each beacon raises how many robots it can hold), robots per tier, explicit robot assignment
- * (per asteroid and per robot tier) and the active receiver. Unassigned robots are idle.
+ * Orbital state of one owner: the asteroids found per resource (each scanned beacon finds one asteroid of a
+ * random {@link AsteroidClass}; the first one unlocks the resource), robots per tier, explicit robot assignment
+ * (per resource and per robot tier) and the active receiver. Unassigned robots are idle.
  */
 public final class Fleet {
-    /** asteroid -> installed beacons (insertion order = unlock order). */
-    private final Map<ResourceLocation, Integer> beacons = new LinkedHashMap<>();
+    /** resource -> asteroids found, in discovery order (map insertion order = unlock order). */
+    private final Map<ResourceLocation, List<AsteroidClass>> asteroids = new LinkedHashMap<>();
     private final long[] robots = new long[Tiers.MAX];
     /** asteroid -> robots assigned per robot tier (index tier-1). */
     private final Map<ResourceLocation, long[]> assigned = new HashMap<>();
@@ -36,29 +38,53 @@ public final class Fleet {
     }
 
     public Set<ResourceLocation> unlocked() {
-        return Collections.unmodifiableSet(beacons.keySet());
+        return Collections.unmodifiableSet(asteroids.keySet());
     }
 
-    public boolean isUnlocked(ResourceLocation asteroid) {
-        return beacons(asteroid) > 0;
+    public boolean isUnlocked(ResourceLocation resource) {
+        return asteroidCount(resource) > 0;
     }
 
-    /** Installs one beacon on {@code asteroid}. */
-    public void unlock(ResourceLocation asteroid) {
-        addBeacons(asteroid, 1);
+    /** Adds one Standard asteroid of {@code resource} (tests, old worlds). */
+    public void unlock(ResourceLocation resource) {
+        addAsteroid(resource, AsteroidClass.STANDARD);
     }
 
-    public void addBeacons(ResourceLocation asteroid, int count) {
-        if (count > 0) beacons.merge(asteroid, count, (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
+    /** Adds {@code count} Standard asteroids of {@code resource}. */
+    public void addStandardAsteroids(ResourceLocation resource, int count) {
+        for (int i = 0; i < count; i++) addAsteroid(resource, AsteroidClass.STANDARD);
     }
 
-    public int beacons(ResourceLocation asteroid) {
-        return beacons.getOrDefault(asteroid, 0);
+    /** Adds a found asteroid; returns its number for this resource (1 = first). */
+    public int addAsteroid(ResourceLocation resource, AsteroidClass asteroidClass) {
+        List<AsteroidClass> list = asteroids.computeIfAbsent(resource, k -> new ArrayList<>());
+        list.add(asteroidClass);
+        return list.size();
     }
 
-    /** Max robots (any tier) that can work on {@code asteroid}. */
-    public long capacity(ResourceLocation asteroid) {
-        return FleetMath.capacity(beacons(asteroid));
+    /** Asteroids found for {@code resource}, in discovery order. */
+    public List<AsteroidClass> asteroids(ResourceLocation resource) {
+        List<AsteroidClass> list = asteroids.get(resource);
+        return list == null ? List.of() : Collections.unmodifiableList(list);
+    }
+
+    public int asteroidCount(ResourceLocation resource) {
+        List<AsteroidClass> list = asteroids.get(resource);
+        return list == null ? 0 : list.size();
+    }
+
+    /** Asteroids of {@code resource} per class (index = {@link AsteroidClass#id()}). */
+    public int[] classCounts(ResourceLocation resource) {
+        int[] counts = new int[AsteroidClass.values().length];
+        for (AsteroidClass c : asteroids(resource)) counts[c.id()]++;
+        return counts;
+    }
+
+    /** Max robots (any tier) that can work on {@code resource}: the sum of its asteroids' capacities. */
+    public long capacity(ResourceLocation resource) {
+        long sum = 0;
+        for (AsteroidClass c : asteroids(resource)) sum += c.capacity();
+        return sum;
     }
 
     /** Robots of every tier assigned to {@code asteroid}. */
@@ -138,9 +164,13 @@ public final class Fleet {
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
-        CompoundTag b = new CompoundTag();
-        beacons.forEach((id, n) -> b.putInt(id.toString(), n));
-        tag.put("Beacons", b);
+        CompoundTag found = new CompoundTag();
+        asteroids.forEach((id, list) -> {
+            byte[] classes = new byte[list.size()];
+            for (int i = 0; i < classes.length; i++) classes[i] = (byte) list.get(i).id();
+            found.putByteArray(id.toString(), classes);
+        });
+        tag.put("Asteroids", found);
         tag.putLongArray("Robots", robots);
         CompoundTag a = new CompoundTag();
         assigned.forEach((id, counts) -> a.putLongArray(id.toString(), counts));
@@ -155,15 +185,22 @@ public final class Fleet {
 
     public static Fleet load(CompoundTag tag) {
         Fleet fleet = new Fleet();
+        CompoundTag found = tag.getCompound("Asteroids");
+        for (String key : found.getAllKeys()) {
+            ResourceLocation id = ResourceLocation.tryParse(key);
+            if (id == null) continue;
+            for (byte c : found.getByteArray(key)) fleet.addAsteroid(id, AsteroidClass.byId(c));
+        }
+        // worlds saved before asteroid scanning: every installed beacon becomes a Standard asteroid
         CompoundTag b = tag.getCompound("Beacons");
         for (String key : b.getAllKeys()) {
             ResourceLocation id = ResourceLocation.tryParse(key);
-            if (id != null) fleet.addBeacons(id, b.getInt(key));
+            if (id != null && !fleet.isUnlocked(id)) fleet.addStandardAsteroids(id, b.getInt(key));
         }
         // worlds saved before beacon counts: each unlocked asteroid counts as one installed beacon
         for (Tag t : tag.getList("Unlocked", Tag.TAG_STRING)) {
             ResourceLocation id = ResourceLocation.tryParse(t.getAsString());
-            if (id != null && !fleet.isUnlocked(id)) fleet.addBeacons(id, 1);
+            if (id != null && !fleet.isUnlocked(id)) fleet.unlock(id);
         }
         long[] r = tag.getLongArray("Robots");
         System.arraycopy(r, 0, fleet.robots, 0, Math.min(r.length, fleet.robots.length));

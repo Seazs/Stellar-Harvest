@@ -104,6 +104,9 @@ import texture_concepts  # noqa: E402
 
 texture_concepts.write_assets(ITEM)
 
+import gui_textures  # noqa: E402
+gui_textures.write_assets(ROOT / "gui")
+
 
 
 print("textures written to", ROOT)

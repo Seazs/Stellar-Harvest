@@ -27,9 +27,9 @@ public class OrbitalLauncherMenu extends AbstractContainerMenu {
         this(containerId, playerInventory, new ItemStackHandler(1) {
             @Override
             public boolean isItemValid(int slot, ItemStack stack) {
-                return OrbitalLauncherBlockEntity.isLaunchable(stack);
+                return OrbitalLauncherBlockEntity.isDrone(stack);
             }
-        }, new SimpleContainerData(5), ContainerLevelAccess.NULL);
+        }, new SimpleContainerData(4), ContainerLevelAccess.NULL);
     }
 
     /** Server constructor. */
@@ -70,11 +70,6 @@ public class OrbitalLauncherMenu extends AbstractContainerMenu {
 
     public int status() {
         return data.get(3);
-    }
-
-    /** True for the targeting array (beacons), false for the orbital launcher (drones). */
-    public boolean isBeaconArray() {
-        return data.get(4) == 1;
     }
 
     @Override

@@ -11,6 +11,7 @@ import com.stellarharvest.registry.ModBlocks;
 import com.stellarharvest.registry.ModCapabilities;
 import com.stellarharvest.registry.ModCreativeTabs;
 import com.stellarharvest.registry.ModDataComponents;
+import com.stellarharvest.registry.ModIngredients;
 import com.stellarharvest.registry.ModItems;
 import com.stellarharvest.registry.ModMenus;
 import com.stellarharvest.registry.ModRegistries;
@@ -34,6 +35,7 @@ public final class StellarHarvest {
         ModItems.ITEMS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModMenus.MENUS.register(modBus);
+        ModIngredients.INGREDIENT_TYPES.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
 
         modBus.addListener(ModRegistries::onNewRegistry);

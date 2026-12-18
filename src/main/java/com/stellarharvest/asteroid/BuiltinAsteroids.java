@@ -149,7 +149,7 @@ public final class BuiltinAsteroids {
         add("blaze", "minecraft:blaze_rod", 4, "minecraft:blaze_rod", MOB, 0xFFB000);
         add("ghast", "minecraft:ghast_tear", 4, "minecraft:ghast_tear", MOB, 0xE6F0F0);
         add("enderman", "minecraft:ender_pearl", 4, "minecraft:ender_pearl", MOB, 0x1F8F7A);
-        add("experience", "mysticalagriculture:experience_droplet", 4, "mysticalagriculture:experience_droplet", STAR, 0x9DF55C);
+        add("experience", "mysticalagriculture:experience_droplet", 4, "fluid:#c:experience", STAR, 0x9DF55C);
         add("soulium", "mysticalagriculture:soulium_dust", 4, "mysticalagriculture:soulium_dust", DUST, 0x8C6A54);
 
         // ---- Tier 5 — allthemodium robots — Supremium -----------------------------------------------------

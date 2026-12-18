@@ -27,8 +27,9 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
   modded metals and gems, mob drops, MA essences, and Allthemodium, Vibranium and Unobtainium.
 - **6 drone tiers**, from Iron to Unobtainium. Each tier is 4× stronger than the last. Any drone can mine any
   asteroid, but drones below the asteroid's tier are heavily penalized.
-- **Beacon-based capacity**: each targeting beacon installed on an asteroid gives it room for 64 more drones,
-  so you have to grow beacons and drones together.
+- **Asteroid scanning**: the Targeting Array scans up to 3 beacons at once on a telescope screen. Each beacon
+  finds one asteroid of a random class, from a small Fragment (32 drones, ×0.5) to a Legendary find (192 drones,
+  ×10). Grow your asteroids and your drones together.
 - **One receiver for your whole fleet**: production lands in one block, ready for pipes, AE2 or Refined
   Storage. The buffer is kept in orbit, so breaking the receiver loses nothing.
 - **Fleet terminal**: assign drones to asteroids per tier, auto-balance them, and see live throughput.
@@ -46,7 +47,7 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
 
    | Block | Role |
    |---|---|
-   | **Targeting Array** | Installs targeting beacons. The first beacon unlocks an asteroid, and every beacon adds drone capacity. |
+   | **Targeting Array** | Scans targeting beacons (3 at a time). Each beacon finds one asteroid of a random class; the first one unlocks the resource. |
    | **Orbital Launcher** | Launches mining drones into your orbital fleet. |
    | **Orbital Receiver** | Receives everything your fleet mines and pushes it into adjacent inventories. Uses FE per item. |
    | **Fleet Terminal** | Opens the fleet overview to assign drones to asteroids. |
@@ -88,7 +89,7 @@ A drone's power is ×4 per tier up to the asteroid's tier, then only ×2 for eac
 asteroid's tier keeps its own lower power, divided by 2 for each missing tier: it can help early on, but never
 pays off. **Auto** fills each tier's own asteroids first, then lower tiers, and higher tiers only as a last resort.
 
-Production of one full beacon (64 drones):
+Production of one full Standard asteroid (64 drones):
 
 | Drones ↓ / asteroid tier → | 1 (stone) | 2 (coal) | 3 (iron) | 4 (gold) | 5 (diamond) | 6 (unobtainium) |
 |---|---|---|---|---|---|---|
@@ -99,8 +100,23 @@ Production of one full beacon (64 drones):
 | Tier 5 | 5.1/s | 3.8/s | 2.9/s | 2.1/s | **1.6/s** | 0.34/s |
 | Tier 6 | 9.6/s | 7.1/s | 5.3/s | 4.0/s | 3.0/s | **2.2/s** |
 
-With 10 beacons (640 tier 6 drones): 76/s of iron or 18/s of unobtainium. Returns diminish per asteroid but
-there is no hard cap. Every value can be changed in the config.
+With 10 Standard asteroids (640 tier 6 drones): 76/s of iron or 18/s of unobtainium. Returns diminish per
+resource but there is no hard cap. Every value can be changed in the config.
+
+### Asteroid classes
+
+Every scanned beacon rolls a class. Drones fill the richest asteroids first.
+
+| Class | Chance | Drones | Richness |
+|---|---|---|---|
+| Fragment | 30 % | 32 | ×0.5 |
+| Standard | 45 % | 64 | ×1 |
+| Rich | 17 % | 96 | ×2 |
+| Motherlode | 6.5 % | 128 | ×4 |
+| Legendary | 1.5 % | 192 | ×10 |
+
+The first asteroid of a resource is never a Fragment. A scan takes 8 s × 1.5^(tier − 1) (8 s to ~61 s) and draws
+its FE cost as it goes.
 
 ## Configuration
 
@@ -114,9 +130,12 @@ there is no hard cap. Every value can be changed in the config.
 | `mining.overtierPowerMultiplier` | `2.0` | Power gained per drone tier above the asteroid's tier |
 | `mining.undertierPowerDivisor` | `2.0` | Extra power divisor per tier a drone is below the asteroid |
 | `mining.resourceTierSlowdown` | `2.5` | Speed divisor per resource tier |
-| `mining.robotsPerBeacon` | `64` | Drone capacity added by each installed beacon |
-| `launcher.baseLaunchCost` | `50000` | FE to launch a tier 1 drone or install a tier 1 beacon |
+| `scanning.scanTimeSeconds` | `8.0` | Scan time of a tier 1 beacon (× `scanTimeMultiplier` 1.5 per tier) |
+| `scanning.classes.<class>` | see above | Weight, drone capacity and richness of each asteroid class |
+| `scanning.broadcastLegendary` | `true` | Announce Legendary asteroids to the whole server |
+| `launcher.baseLaunchCost` | `50000` | FE to launch a tier 1 drone or scan a tier 1 beacon |
 | `launcher.launchCostMultiplier` | `4.0` | Cost multiplier per tier |
+| `launcher.energyBuffer` | `50000000` | Energy buffer of the launcher and the targeting array. No input limit: the faster it is fed, the faster drones launch |
 | `receiver.energyPerItem` | `50` | FE per tier 1 item received |
 | `receiver.exportStacksPerSecond` | `64` | Stacks pushed into adjacent inventories per second |
 
