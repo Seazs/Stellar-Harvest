@@ -18,6 +18,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   instead of experience droplets.
 
 ### Added
+- Fleet Terminal: search box, resource tier filter, sort by tier, name or production, and fleet totals in items/s
+  and FE/s (the receiver's energy use).
+- 39 advancements guiding progression, from the first targeting core to 100,000 drones, 100,000 items/s and
+  10 Legendary asteroids. Datapacks and quest mods can use the `stellarharvest:fleet` criterion (min_robots,
+  min_tier, min_asteroids, min_resources, min_resource_tier, min_class, min_distinct_classes, min_legendary,
+  min_rate, min_producing, min_energy).
 - Asteroid scanning: the Targeting Array now has a screen with 3 scan channels and a telescope view. Each beacon
   is scanned for a few seconds (FE drawn as it goes) and finds one asteroid of a random class: Fragment, Standard,
   Rich, Motherlode or Legendary (drone capacity 32 to 192, richness ×0.5 to ×10). Rare finds are announced.

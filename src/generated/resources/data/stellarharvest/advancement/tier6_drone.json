@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:tier4_drone",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_tier": 6
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.stellarharvest.tier6_drone.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:mining_drone_t6"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.tier6_drone.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

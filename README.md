@@ -32,7 +32,9 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
   ×10). Grow your asteroids and your drones together.
 - **One receiver for your whole fleet**: production lands in one block, ready for pipes, AE2 or Refined
   Storage. The buffer is kept in orbit, so breaking the receiver loses nothing.
-- **Fleet terminal**: assign drones to asteroids per tier, auto-balance them, and see live throughput.
+- **Fleet terminal**: assign drones to asteroids per tier, auto-balance them, and see live throughput. Search,
+  filter by tier and sort by name or production; totals in items/s and FE/s.
+- **39 advancements** that guide you from the first targeting core to 100,000 drones and 100,000 items/s.
 - **Powered by FE**: launches and deliveries consume Forge Energy, which makes big fleets a real power sink.
 - **Fully automatable**: the launcher, array and receiver take FE and items from any side (pipes, AE2, RS).
 - **Packmaker friendly**: asteroids are a datapack registry, recipes are plain JSON (KubeJS-ready) and every

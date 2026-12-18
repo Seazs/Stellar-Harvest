@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:prospector",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_resources": 25
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.surveyor.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_beacon"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.surveyor.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -193,8 +193,18 @@ can change them.
   publication: on hold, the author will say when.
 - **Phase 2 — gameplay depth**:
   1. Asteroid scanning (see above): done.
-  2. Terminal quality of life: search, tier filter, total items/s and FE/s, sort by rate.
-  3. Advancements that guide progression (first asteroid, first tier 6 drone, 1 000 items/s…).
+  2. Terminal quality of life: search, tier filter, total items/s and FE/s, sort by rate: done (2026-12-19).
+     Search, filter and sort are remembered while the game runs; totals cover every resource, whatever the filter.
+  3. Advancements that guide progression: done (2026-12-19), 39 of them, extended on the author's request with
+     late-game ladders. Two branches from "Stellar Harvest" (targeting core):
+     - scanning: array → first asteroid, then resources found (10 / 25 / 50 / 100), asteroids found
+       (50 / 250 / 1 000), classes (Rich → Motherlode → Legendary → 10 Legendaries; every class once) and resource
+       tiers (3 / 5 / 6);
+     - launching: launcher → first drone, then terminal, drones in orbit (100 / 1 000 / 10 000 / 100 000), drone
+       tiers (2 / 4 / 6), and the receiver → total rate (1 → 100 000 items/s, ×10 steps), resources mined at once
+       (10 / 50) and receiver energy (100k / 10M FE/s).
+     Fleet milestones use one criterion, `stellarharvest:fleet`, checked after each launch and scan and every 5 s
+     for online players.
 - **Phase 3 — multiblock launcher**: controller, casing, ports, formed rendering and launch animation; the
   GuideME guide comes with it.
 - **Phase 4 — multiplayer and modpacks** (later): FTB Teams, admin command, load test and ATM10 balance pass,

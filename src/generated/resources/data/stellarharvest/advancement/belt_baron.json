@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:asteroid_field",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_asteroids": 250
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.stellarharvest.belt_baron.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_beacon"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.belt_baron.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

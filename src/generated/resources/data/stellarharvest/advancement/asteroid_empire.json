@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:belt_baron",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_asteroids": 1000
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.stellarharvest.asteroid_empire.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_beacon"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.asteroid_empire.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

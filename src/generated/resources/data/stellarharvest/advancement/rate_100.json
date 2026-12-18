@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:rate_10",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_rate": 100.0
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.rate_100.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:orbital_receiver"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.rate_100.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

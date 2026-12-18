@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:first_asteroid",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_resources": 10
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.prospector.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_beacon"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.prospector.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

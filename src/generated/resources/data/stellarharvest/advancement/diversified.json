@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:orbital_receiver",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_producing": 10
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.diversified.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:orbital_receiver"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.diversified.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

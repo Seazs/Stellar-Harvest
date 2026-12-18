@@ -15,6 +15,7 @@ import com.stellarharvest.registry.ModIngredients;
 import com.stellarharvest.registry.ModItems;
 import com.stellarharvest.registry.ModMenus;
 import com.stellarharvest.registry.ModRegistries;
+import com.stellarharvest.registry.ModTriggers;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -36,6 +37,7 @@ public final class StellarHarvest {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModMenus.MENUS.register(modBus);
         ModIngredients.INGREDIENT_TYPES.register(modBus);
+        ModTriggers.TRIGGERS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
 
         modBus.addListener(ModRegistries::onNewRegistry);

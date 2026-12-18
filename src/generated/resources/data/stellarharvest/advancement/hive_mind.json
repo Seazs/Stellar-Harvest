@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:armada",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_robots": 100000
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.stellarharvest.hive_mind.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:mining_drone_t5"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.hive_mind.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

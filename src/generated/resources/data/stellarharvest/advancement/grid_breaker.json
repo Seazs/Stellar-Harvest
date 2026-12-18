@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:power_hungry",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_energy": 1.0E7
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.stellarharvest.grid_breaker.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:orbital_receiver"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.grid_breaker.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

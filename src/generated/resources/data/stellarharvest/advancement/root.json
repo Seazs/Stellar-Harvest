@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "has_core": {
+      "conditions": {
+        "items": [
+          {
+            "items": "stellarharvest:targeting_core"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/block/black_concrete.png",
+    "description": {
+      "translate": "advancements.stellarharvest.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_core"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.stellarharvest.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_core"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

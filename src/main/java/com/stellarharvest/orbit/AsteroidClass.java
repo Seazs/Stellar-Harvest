@@ -36,6 +36,15 @@ public enum AsteroidClass {
         return ordinal();
     }
 
+    /** By {@link #key()}, e.g. {@code "rich"}; used by advancement criteria. */
+    public static final com.mojang.serialization.Codec<AsteroidClass> CODEC =
+            com.mojang.serialization.Codec.STRING.comapFlatMap(key -> {
+                for (AsteroidClass c : VALUES) {
+                    if (c.key().equals(key)) return com.mojang.serialization.DataResult.success(c);
+                }
+                return com.mojang.serialization.DataResult.error(() -> "Unknown asteroid class: " + key);
+            }, AsteroidClass::key);
+
     public String key() {
         return name().toLowerCase(java.util.Locale.ROOT);
     }

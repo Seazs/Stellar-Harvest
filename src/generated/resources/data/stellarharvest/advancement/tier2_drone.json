@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:first_drone",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_tier": 2
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.tier2_drone.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:mining_drone_t2"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.tier2_drone.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

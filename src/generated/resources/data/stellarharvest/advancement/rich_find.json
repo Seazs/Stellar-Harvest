@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:first_asteroid",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_class": "rich"
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.rich_find.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_beacon"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.rich_find.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:surveyor",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_resources": 50
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.stellarharvest.cartographer.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_beacon"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.cartographer.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

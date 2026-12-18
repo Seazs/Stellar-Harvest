@@ -1,0 +1,34 @@
+{
+  "parent": "stellarharvest:root",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "items": [
+          {
+            "items": "stellarharvest:targeting_array"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.targeting_array.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_array"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.targeting_array.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:orbital_receiver",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_energy": 100000.0
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.power_hungry.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:orbital_receiver"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.power_hungry.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

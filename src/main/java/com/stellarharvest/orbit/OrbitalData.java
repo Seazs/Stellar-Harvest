@@ -27,6 +27,12 @@ public final class OrbitalData extends SavedData {
         });
     }
 
+    /** The owner's fleet, or null if they never had one (does not create it). */
+    @javax.annotation.Nullable
+    public Fleet existing(UUID owner) {
+        return fleets.get(owner);
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         CompoundTag all = new CompoundTag();

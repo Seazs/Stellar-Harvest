@@ -2,6 +2,9 @@ package com.stellarharvest.gametest;
 
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
+import com.mojang.authlib.GameProfile;
+import com.stellarharvest.advancement.FleetAdvancements;
+import com.stellarharvest.advancement.FleetTrigger;
 import com.stellarharvest.block.OwnedMachineBlock;
 import com.stellarharvest.block.entity.TargetingArrayBlockEntity;
 import com.stellarharvest.StellarHarvest;
@@ -12,18 +15,23 @@ import com.stellarharvest.block.entity.OrbitalReceiverBlockEntity;
 import com.stellarharvest.orbit.AsteroidClass;
 import com.stellarharvest.orbit.Fleet;
 import com.stellarharvest.orbit.FleetMath;
+import com.stellarharvest.datagen.ModAdvancementProvider;
 import com.stellarharvest.orbit.OrbitalData;
+import com.stellarharvest.orbit.Owners;
 import com.stellarharvest.recipe.FluidBucketIngredient;
 import com.stellarharvest.registry.ModBlocks;
 import com.stellarharvest.registry.ModItems;
 import com.stellarharvest.registry.ModRegistries;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -74,6 +82,74 @@ public final class StellarHarvestGameTests {
             helper.assertTrue(fleet.robots(1) == 1, "drone not launched");
             helper.assertTrue(launcher.inventory().getStackInSlot(0).isEmpty(), "drone not consumed");
         });
+    }
+
+    /** Every advancement the datagen writes is loaded by the server. */
+    @GameTest(template = EMPTY)
+    public static void advancementsLoaded(GameTestHelper helper) {
+        for (String name : ModAdvancementProvider.NAMES) {
+            helper.assertTrue(helper.getLevel().getServer().getAdvancements().get(StellarHarvest.id(name)) != null,
+                    "advancement " + name + " missing");
+        }
+        helper.succeed();
+    }
+
+    /** The fleet criterion compares each optional threshold with the fleet's state. */
+    @GameTest(template = EMPTY)
+    public static void fleetCriterionMatchesFleetState(GameTestHelper helper) {
+        Registry<Asteroid> registry = helper.getLevel().registryAccess().registryOrThrow(ModRegistries.ASTEROID);
+        Fleet fleet = new Fleet();
+        ResourceLocation stone = StellarHarvest.id("stone");
+        fleet.addAsteroid(stone, AsteroidClass.STANDARD);
+        fleet.addAsteroid(stone, AsteroidClass.RICH);
+        fleet.addRobots(2, 10);
+        fleet.setAssigned(stone, 2, 10);
+        FleetTrigger.Stats stats = FleetTrigger.Stats.of(fleet, registry);
+        helper.assertTrue(stats.robots() == 10 && stats.maxTier() == 2 && stats.asteroids() == 2 && stats.resources() == 1,
+                "wrong fleet stats: " + stats);
+        helper.assertTrue(stats.bestClass() == AsteroidClass.RICH.id() && stats.rate() > 0, "wrong best class or rate: " + stats);
+        helper.assertTrue(stats.distinctClasses() == 2 && stats.legendary() == 0 && stats.maxResourceTier() == 1
+                && stats.producing() == 1, "wrong class, tier or producing stats: " + stats);
+        helper.assertTrue(Math.abs(stats.energy() - stats.rate() * FleetMath.energyPerItem(1)) < 1e-6,
+                "energy should be the receiver's FE/s for the production: " + stats);
+        helper.assertTrue(((FleetTrigger.Instance) FleetTrigger.robots(10).triggerInstance()).matches(stats), "10 robots");
+        helper.assertFalse(((FleetTrigger.Instance) FleetTrigger.robots(11).triggerInstance()).matches(stats), "not 11 robots");
+        helper.assertTrue(((FleetTrigger.Instance) FleetTrigger.asteroidClass(AsteroidClass.RICH).triggerInstance()).matches(stats),
+                "a Rich asteroid was found");
+        helper.assertFalse(((FleetTrigger.Instance) FleetTrigger.asteroidClass(AsteroidClass.MOTHERLODE).triggerInstance())
+                .matches(stats), "no Motherlode was found");
+        helper.assertFalse(((FleetTrigger.Instance) FleetTrigger.droneTier(3).triggerInstance()).matches(stats), "no tier 3 drone");
+        helper.assertTrue(((FleetTrigger.Instance) FleetTrigger.rate(stats.rate()).triggerInstance()).matches(stats), "rate reached");
+        helper.assertFalse(((FleetTrigger.Instance) FleetTrigger.distinctClasses(3).triggerInstance()).matches(stats),
+                "only 2 classes found");
+        helper.assertFalse(((FleetTrigger.Instance) FleetTrigger.resourceTier(2).triggerInstance()).matches(stats),
+                "only a tier 1 resource");
+        helper.assertTrue(((FleetTrigger.Instance) FleetTrigger.criterion(t -> {
+            t.robots = 10L;
+            t.producing = 1;
+        }).triggerInstance()).matches(stats), "combined thresholds that all hold");
+        helper.succeed();
+    }
+
+    /** Launching a drone, then checking the owner's fleet, grants "Liftoff". */
+    @GameTest(template = EMPTY)
+    public static void fleetCheckGrantsAdvancement(GameTestHelper helper) {
+        // a player that is not logged in: the check is called directly instead of going through the player list
+        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
+                new GameProfile(UUID.randomUUID(), "fleet-test"), ClientInformation.createDefault());
+        AdvancementHolder liftoff = helper.getLevel().getServer().getAdvancements().get(StellarHarvest.id("first_drone"));
+        helper.assertFalse(player.getAdvancements().getOrStartProgress(liftoff).isDone(), "already granted");
+        helper.setBlock(MACHINE, ModBlocks.ORBITAL_LAUNCHER.get());
+        OrbitalLauncherBlockEntity launcher = helper.getBlockEntity(MACHINE);
+        launcher.setOwner(Owners.ownerOf(player), "test");
+        launcher.energy().receiveEnergy(1_000_000, false);
+        launcher.automationInventory().insertItem(0, new ItemStack(ModItems.drone(1)), false);
+        launcher.serverTick(helper.getLevel());
+        FleetAdvancements.check(player);
+        helper.assertTrue(player.getAdvancements().getOrStartProgress(liftoff).isDone(), "Liftoff should be granted");
+        AdvancementHolder swarm = helper.getLevel().getServer().getAdvancements().get(StellarHarvest.id("swarm"));
+        helper.assertFalse(player.getAdvancements().getOrStartProgress(swarm).isDone(), "Swarm needs 1,000 drones");
+        helper.succeed();
     }
 
     /** No rate cap: with energy fed fast enough, a whole stack of drones launches in a single tick. */

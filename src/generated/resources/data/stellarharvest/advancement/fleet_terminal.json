@@ -1,0 +1,34 @@
+{
+  "parent": "stellarharvest:first_drone",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "items": [
+          {
+            "items": "stellarharvest:fleet_terminal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.fleet_terminal.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:fleet_terminal"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.fleet_terminal.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

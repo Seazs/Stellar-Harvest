@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:first_drone",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_robots": 100
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.squadron.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:mining_drone_t2"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.squadron.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

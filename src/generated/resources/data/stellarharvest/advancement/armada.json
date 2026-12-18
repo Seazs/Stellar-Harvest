@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:swarm",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_robots": 10000
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.stellarharvest.armada.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:mining_drone_t4"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.armada.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

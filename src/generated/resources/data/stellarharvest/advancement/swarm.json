@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:squadron",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_robots": 1000
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.swarm.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:mining_drone_t3"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.swarm.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

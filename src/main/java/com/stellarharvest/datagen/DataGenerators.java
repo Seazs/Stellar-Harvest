@@ -38,6 +38,7 @@ public final class DataGenerators {
         gen.addProvider(event.includeServer(), new LootTableProvider(output, Set.of(),
                 List.of(new LootTableProvider.SubProviderEntry(ModBlockLoot::new, LootContextParamSets.BLOCK)), lookup));
         gen.addProvider(event.includeServer(), new ModBlockTagsProvider(output, lookup, files));
+        gen.addProvider(event.includeServer(), new ModAdvancementProvider(output, lookup, files));
 
         gen.addProvider(event.includeClient(), new ModBlockStateProvider(output, files));
         gen.addProvider(event.includeClient(), new ModItemModelProvider(output, files));

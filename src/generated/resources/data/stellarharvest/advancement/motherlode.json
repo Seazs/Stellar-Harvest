@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:rich_find",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_class": "motherlode"
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.stellarharvest.motherlode.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_beacon"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.motherlode.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

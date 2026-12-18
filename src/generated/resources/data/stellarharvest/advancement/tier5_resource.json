@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:tier3_resource",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_resource_tier": 5
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.tier5_resource.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:targeting_beacon"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.tier5_resource.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

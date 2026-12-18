@@ -1,0 +1,30 @@
+{
+  "parent": "stellarharvest:orbital_launcher",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "min_robots": 1
+      },
+      "trigger": "stellarharvest:fleet"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.stellarharvest.first_drone.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "stellarharvest:mining_drone_t1"
+    },
+    "title": {
+      "translate": "advancements.stellarharvest.first_drone.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

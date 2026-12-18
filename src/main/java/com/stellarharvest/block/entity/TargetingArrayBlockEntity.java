@@ -1,5 +1,6 @@
 package com.stellarharvest.block.entity;
 
+import com.stellarharvest.advancement.FleetAdvancements;
 import com.stellarharvest.asteroid.Asteroid;
 import com.stellarharvest.asteroid.AsteroidResolver;
 import com.stellarharvest.config.ServerConfig;
@@ -226,6 +227,7 @@ public class TargetingArrayBlockEntity extends OwnedBlockEntity implements MenuP
         AsteroidClass found = AsteroidClass.roll(level.random, !fleet.isUnlocked(target));
         int number = fleet.addAsteroid(target, found);
         orbit.setDirty();
+        FleetAdvancements.check(level.getServer(), owner());
         inventory.extractItem(index, 1, false);
         ch.charge = 0;
         ch.ticks = 0;

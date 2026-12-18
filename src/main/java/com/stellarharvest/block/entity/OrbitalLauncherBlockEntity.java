@@ -1,5 +1,6 @@
 package com.stellarharvest.block.entity;
 
+import com.stellarharvest.advancement.FleetAdvancements;
 import com.stellarharvest.config.ServerConfig;
 import com.stellarharvest.item.MiningDroneItem;
 import com.stellarharvest.item.TargetingBeaconItem;
@@ -141,6 +142,7 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
         }
         if (launched > 0) {
             orbit.setDirty();
+            FleetAdvancements.check(level.getServer(), owner());
             level.playSound(null, worldPosition, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 1.0f, 0.8f);
         }
         setChanged();
