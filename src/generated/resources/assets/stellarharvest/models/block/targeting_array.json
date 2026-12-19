@@ -1,8 +1,48 @@
 {
-  "parent": "minecraft:block/orientable_with_bottom",
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#bottom"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#front"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ]
+    }
+  ],
   "textures": {
     "bottom": "stellarharvest:block/machine_bottom",
     "front": "stellarharvest:block/targeting_array_front",
+    "particle": "stellarharvest:block/targeting_array_side",
     "side": "stellarharvest:block/targeting_array_side",
     "top": "stellarharvest:block/targeting_array_top"
   }

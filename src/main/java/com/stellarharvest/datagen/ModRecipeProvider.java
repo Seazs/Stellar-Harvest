@@ -11,6 +11,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -61,6 +67,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('H', Items.HOPPER).define('R', Tags.Items.STORAGE_BLOCKS_REDSTONE)
                 .unlockedBy("has_core", has(ModItems.TARGETING_CORE))
                 .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.TARGETING_RELAY)
+                .pattern("GCG").pattern(" I ").pattern("IRI")
+                .define('G', Tags.Items.GLASS_PANES).define('C', ModItems.TARGETING_CORE)
+                .define('I', Tags.Items.INGOTS_IRON).define('R', Tags.Items.DUSTS_REDSTONE)
+                .unlockedBy("has_array", has(ModBlocks.TARGETING_ARRAY))
+                .save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.ORBITAL_RECEIVER)
                 .pattern("GDG").pattern("ICI").pattern("IRI")
                 .define('G', Tags.Items.GLASS_BLOCKS).define('D', Items.DAYLIGHT_DETECTOR).define('I', Tags.Items.INGOTS_IRON)
@@ -75,6 +87,124 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(out);
 
         drones(out);
+        launchPad(out);
+        captureDish(out);
+        guideBook(out);
+    }
+
+    /**
+     * Book + Targeting Core gives the GuideME guide. GuideME is an optional dependency, so its item and data
+     * component are looked up by id (present in the data run through the dev runtime) and the recipe only loads
+     * when GuideME is installed.
+     */
+    @SuppressWarnings("unchecked")
+    private void guideBook(RecipeOutput out) {
+        ResourceLocation guideItem = ResourceLocation.fromNamespaceAndPath("guideme", "guide");
+        ResourceLocation guideId = ResourceLocation.fromNamespaceAndPath("guideme", "guide_id");
+        if (!BuiltInRegistries.ITEM.containsKey(guideItem) || !BuiltInRegistries.DATA_COMPONENT_TYPE.containsKey(guideId)) {
+            throw new IllegalStateException("GuideME must be on the data run classpath to generate the guide recipe");
+        }
+        ItemStack book = new ItemStack(BuiltInRegistries.ITEM.get(guideItem));
+        book.set((DataComponentType<ResourceLocation>) BuiltInRegistries.DATA_COMPONENT_TYPE.get(guideId), StellarHarvest.id("guide"));
+        ShapelessRecipe recipe = new ShapelessRecipe("", CraftingBookCategory.MISC, book,
+                NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.BOOK), Ingredient.of(ModItems.TARGETING_CORE.get())));
+        out.withConditions(new ModLoadedCondition("guideme")).accept(StellarHarvest.id("guide"), recipe, null);
+    }
+
+    private void launchPad(RecipeOutput out) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.LAUNCH_PLATE, 8)
+                .pattern("III").pattern("ISI").pattern("III")
+                .define('I', Tags.Items.INGOTS_IRON).define('S', Items.SMOOTH_STONE)
+                .unlockedBy("has_launcher", has(ModBlocks.ORBITAL_LAUNCHER))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.LAUNCH_PLATE_HAZARD, 8)
+                .pattern("PPP").pattern("PDP").pattern("PPP")
+                .define('P', ModBlocks.LAUNCH_PLATE).define('D', Tags.Items.DYES_YELLOW)
+                .unlockedBy("has_plate", has(ModBlocks.LAUNCH_PLATE))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.LAUNCH_WELL)
+                .pattern("PTP").pattern("TCT").pattern("PTP")
+                .define('P', ModBlocks.LAUNCH_PLATE).define('T', ModItems.THRUSTER).define('C', ModItems.TARGETING_CORE)
+                .unlockedBy("has_plate", has(ModBlocks.LAUNCH_PLATE))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.LAUNCH_PAD_CONTROLLER)
+                .pattern("PCP").pattern("TLT").pattern("PRP")
+                .define('P', ModBlocks.LAUNCH_PLATE).define('C', ModItems.TARGETING_CORE).define('T', ModItems.THRUSTER)
+                .define('L', ModBlocks.ORBITAL_LAUNCHER).define('R', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+                .unlockedBy("has_launcher", has(ModBlocks.ORBITAL_LAUNCHER))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.SERVICE_TOWER_CAP)
+                .pattern("ILI").pattern("ICI").pattern("III")
+                .define('I', Tags.Items.INGOTS_IRON).define('L', Items.REDSTONE_LAMP).define('C', ModItems.TARGETING_CORE)
+                .unlockedBy("has_plate", has(ModBlocks.LAUNCH_PLATE))
+                .save(out);
+        // service tower segments: 4 ingots of the tier material + 4 iron bars -> 4 segments
+        List<String> materials = List.of("c:ingots/copper", "c:ingots/steel", "c:ingots/allthemodium", "c:ingots/vibranium",
+                "c:ingots/unobtainium");
+        List<TagKey<Item>> fallbacks = List.of(Tags.Items.INGOTS_COPPER, Tags.Items.STORAGE_BLOCKS_IRON,
+                Tags.Items.INGOTS_NETHERITE, Tags.Items.INGOTS_NETHERITE, Tags.Items.NETHER_STARS);
+        for (int i = 0; i < materials.size(); i++) {
+            var block = ModBlocks.SERVICE_TOWERS.get(i);
+            TagKey<Item> tag = itemTag(materials.get(i));
+            ShapedRecipeBuilder main = segment(block, Ingredient.of(tag));
+            if (i == 0) {
+                main.save(out);
+                continue;
+            }
+            main.save(out.withConditions(notEmpty(tag)));
+            ShapedRecipeBuilder fallback = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, block, 4)
+                    .pattern("MBM").pattern("BSB").pattern("MBM")
+                    .define('M', fallbacks.get(i)).define('B', Items.IRON_BARS)
+                    .define('S', ModBlocks.SERVICE_TOWERS.get(i - 1))
+                    .unlockedBy("has_plate", has(ModBlocks.LAUNCH_PLATE));
+            fallback.save(out.withConditions(new TagEmptyCondition(tag.location())),
+                    StellarHarvest.id("service_tower_" + ModBlocks.TOWER_MATERIALS.get(i) + "_fallback"));
+        }
+    }
+
+    private static ShapedRecipeBuilder segment(net.neoforged.neoforge.registries.DeferredBlock<?> block, Ingredient material) {
+        return ShapedRecipeBuilder.shaped(RecipeCategory.MISC, block.get(), 4)
+                .pattern("MBM").pattern("B B").pattern("MBM")
+                .define('M', material).define('B', Items.IRON_BARS)
+                .unlockedBy("has_plate", has(ModBlocks.LAUNCH_PLATE));
+    }
+
+    private void captureDish(RecipeOutput out) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.MACHINE_CASING, 4)
+                .pattern("ICI").pattern("C C").pattern("ICI")
+                .define('I', Tags.Items.INGOTS_IRON).define('C', Tags.Items.INGOTS_COPPER)
+                .unlockedBy("has_iron", has(Tags.Items.INGOTS_IRON))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.ENERGY_PORT)
+                .pattern("RCR")
+                .define('R', Tags.Items.DUSTS_REDSTONE).define('C', ModBlocks.MACHINE_CASING)
+                .unlockedBy("has_casing", has(ModBlocks.MACHINE_CASING))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.ITEM_PORT)
+                .pattern("HCH")
+                .define('H', Items.HOPPER).define('C', ModBlocks.MACHINE_CASING)
+                .unlockedBy("has_casing", has(ModBlocks.MACHINE_CASING))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.DISH_PANEL, 4)
+                .pattern("QQQ").pattern("I I")
+                .define('Q', Tags.Items.GEMS_QUARTZ).define('I', Tags.Items.INGOTS_IRON)
+                .unlockedBy("has_receiver", has(ModBlocks.ORBITAL_RECEIVER))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.DISH_MAST, 2)
+                .pattern("I").pattern("B").pattern("I")
+                .define('I', Tags.Items.INGOTS_IRON).define('B', Items.IRON_BARS)
+                .unlockedBy("has_receiver", has(ModBlocks.ORBITAL_RECEIVER))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.DISH_FOCUS)
+                .pattern("GEG").pattern("ECE").pattern("GEG")
+                .define('G', Tags.Items.DUSTS_GLOWSTONE).define('E', Tags.Items.ENDER_PEARLS).define('C', ModItems.TARGETING_CORE)
+                .unlockedBy("has_receiver", has(ModBlocks.ORBITAL_RECEIVER))
+                .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.CAPTURE_DISH_CONTROLLER)
+                .pattern("CPC").pattern("PRP").pattern("CPC")
+                .define('C', ModBlocks.MACHINE_CASING).define('P', ModBlocks.DISH_PANEL).define('R', ModBlocks.ORBITAL_RECEIVER)
+                .unlockedBy("has_receiver", has(ModBlocks.ORBITAL_RECEIVER))
+                .save(out);
     }
 
     /** Drone tier N = tier material around the tier N-1 drone, on two thrusters. */

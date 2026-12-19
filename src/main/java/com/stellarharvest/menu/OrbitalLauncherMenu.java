@@ -29,7 +29,7 @@ public class OrbitalLauncherMenu extends AbstractContainerMenu {
             public boolean isItemValid(int slot, ItemStack stack) {
                 return OrbitalLauncherBlockEntity.isDrone(stack);
             }
-        }, new SimpleContainerData(4), ContainerLevelAccess.NULL);
+        }, new SimpleContainerData(OrbitalLauncherBlockEntity.DATA_COUNT), ContainerLevelAccess.NULL);
     }
 
     /** Server constructor. */
@@ -53,6 +53,11 @@ public class OrbitalLauncherMenu extends AbstractContainerMenu {
             addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
         }
         addDataSlots(data);
+    }
+
+    /** Highest drone tier this launcher accepts. */
+    public int maxTier() {
+        return data.get(4);
     }
 
     public int energy() {

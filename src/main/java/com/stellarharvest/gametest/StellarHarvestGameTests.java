@@ -6,7 +6,18 @@ import com.mojang.authlib.GameProfile;
 import com.stellarharvest.advancement.FleetAdvancements;
 import com.stellarharvest.advancement.FleetTrigger;
 import com.stellarharvest.block.OwnedMachineBlock;
+import com.stellarharvest.block.DishPartBlock;
+import com.stellarharvest.block.FleetTerminalBlock;
+import com.stellarharvest.block.entity.CaptureDishControllerBlockEntity;
+import com.stellarharvest.block.entity.FleetTerminalBlockEntity;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import com.stellarharvest.block.entity.LaunchPadControllerBlockEntity;
 import com.stellarharvest.block.entity.TargetingArrayBlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import com.stellarharvest.StellarHarvest;
 import com.stellarharvest.asteroid.Asteroid;
 import com.stellarharvest.asteroid.AsteroidResolver;
@@ -22,12 +33,14 @@ import com.stellarharvest.recipe.FluidBucketIngredient;
 import com.stellarharvest.registry.ModBlocks;
 import com.stellarharvest.registry.ModItems;
 import com.stellarharvest.registry.ModRegistries;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ClientInformation;
@@ -49,6 +62,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class StellarHarvestGameTests {
     private static final String EMPTY = "empty";
+    /** 9 x 12 x 9 of air, for the multiblocks. */
+    private static final String LARGE = "large";
     private static final BlockPos MACHINE = new BlockPos(1, 1, 1);
 
     private StellarHarvestGameTests() {}
@@ -81,6 +96,25 @@ public final class StellarHarvestGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(fleet.robots(1) == 1, "drone not launched");
             helper.assertTrue(launcher.inventory().getStackInSlot(0).isEmpty(), "drone not consumed");
+        });
+    }
+
+    /** The first launch plays the effects (sound + animation event) at once; the next ones wait for the cooldown. */
+    @GameTest(template = EMPTY)
+    public static void launchEffectsThrottled(GameTestHelper helper) {
+        helper.setBlock(MACHINE, ModBlocks.ORBITAL_LAUNCHER.get());
+        OrbitalLauncherBlockEntity launcher = helper.getBlockEntity(MACHINE);
+        launcher.setOwner(UUID.randomUUID(), "test");
+        launcher.energy().receiveEnergy(1_000_000, false);
+        launcher.automationInventory().insertItem(0, new ItemStack(ModItems.drone(1)), false);
+        long now = helper.getLevel().getGameTime();
+        launcher.serverTick(helper.getLevel());
+        helper.assertTrue(launcher.lastEffect() == now, "the first launch should play its effects");
+        launcher.automationInventory().insertItem(0, new ItemStack(ModItems.drone(1)), false);
+        helper.runAfterDelay(5, () -> {
+            launcher.serverTick(helper.getLevel());
+            helper.assertTrue(launcher.lastEffect() == now, "effects should wait for the cooldown");
+            helper.succeed();
         });
     }
 
@@ -207,19 +241,23 @@ public final class StellarHarvestGameTests {
     }
 
     /** Stone is tier 1: one scan lasts 8 s (160 ticks), so two beacons only finish in time if scanned in parallel. */
-    @GameTest(template = EMPTY, timeoutTicks = 240)
+    @GameTest(template = LARGE, timeoutTicks = 240)
     public static void arrayScansInParallel(GameTestHelper helper) {
+        BlockPos ARRAY = new BlockPos(4, 1, 4);
         UUID owner = UUID.randomUUID();
         ResourceLocation stone = StellarHarvest.id("stone");
-        helper.setBlock(MACHINE, ModBlocks.TARGETING_ARRAY.get());
-        TargetingArrayBlockEntity array = helper.getBlockEntity(MACHINE);
+        helper.setBlock(ARRAY, ModBlocks.TARGETING_ARRAY.get());
+        // the array has one channel alone: one relay on its west slot opens the second
+        helper.setBlock(new BlockPos(2, 1, 4), ModBlocks.TARGETING_RELAY.get());
+        TargetingArrayBlockEntity array = helper.getBlockEntity(ARRAY);
+        array.refreshRelays(helper.getLevel());
         array.setOwner(owner, "test");
         array.energy().receiveEnergy(1_000_000, false);
         ItemStack beacon = ModItems.TARGETING_BEACON.get().forTarget(stone);
         array.automationInventory().insertItem(0, beacon.copy(), false);
         array.automationInventory().insertItem(1, beacon.copy(), false);
         Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
-        helper.runAfterDelay(20, () -> helper.assertBlockProperty(MACHINE, OwnedMachineBlock.ACTIVE, true));
+        helper.runAfterDelay(20, () -> helper.assertBlockProperty(ARRAY, OwnedMachineBlock.ACTIVE, true));
         helper.succeedWhen(() -> {
             helper.assertTrue(fleet.asteroidCount(stone) == 2, "both beacons should be scanned");
             helper.assertTrue(fleet.asteroids(stone).get(0) != AsteroidClass.FRAGMENT, "first asteroid cannot be a Fragment");
@@ -358,9 +396,10 @@ public final class StellarHarvestGameTests {
         UUID owner = UUID.randomUUID();
         OrbitalData data = OrbitalData.get(helper.getLevel().getServer());
         Fleet fleet = data.fleet(owner);
-        fleet.addStandardAsteroids(StellarHarvest.id("iron"), 16);
+        // coal is tier 2: within the single-block receiver's reach
+        fleet.addStandardAsteroids(StellarHarvest.id("coal"), 16);
         fleet.addRobots(3, 1000);
-        fleet.setAssigned(StellarHarvest.id("iron"), 3, 1000);
+        fleet.setAssigned(StellarHarvest.id("coal"), 3, 1000);
 
         helper.setBlock(MACHINE, ModBlocks.ORBITAL_RECEIVER.get());
         OrbitalReceiverBlockEntity receiver = helper.getBlockEntity(MACHINE);
@@ -371,8 +410,30 @@ public final class StellarHarvestGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(receiver.isActive(), "receiver should be active");
             ItemStack out = receiver.output().extractItem(0, 64, true);
-            helper.assertTrue(out.is(Items.IRON_INGOT) && !out.isEmpty(), "no iron produced");
+            helper.assertTrue(out.is(Items.COAL) && !out.isEmpty(), "no coal produced");
             helper.assertTrue(receiver.energy().getEnergyStored() < 1_000_000, "no energy consumed");
+        });
+    }
+
+    /** The single-block receiver turns away tier 3+ production (iron is tier 3): that needs a capture dish. */
+    @GameTest(template = EMPTY, timeoutTicks = 60)
+    public static void singleReceiverStopsAtTier2(GameTestHelper helper) {
+        UUID owner = UUID.randomUUID();
+        Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
+        fleet.addStandardAsteroids(StellarHarvest.id("iron"), 16);
+        fleet.addRobots(3, 1000);
+        fleet.setAssigned(StellarHarvest.id("iron"), 3, 1000);
+        helper.setBlock(MACHINE, ModBlocks.ORBITAL_RECEIVER.get());
+        OrbitalReceiverBlockEntity receiver = helper.getBlockEntity(MACHINE);
+        receiver.setOwner(owner, "test");
+        fleet.setReceiver(GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(MACHINE)));
+        receiver.energy().receiveEnergy(1_000_000, false);
+        helper.runAfterDelay(45, () -> {
+            helper.assertTrue(receiver.blockedTier() == 3, "tier 3 should be turned away");
+            helper.assertTrue(receiver.lastRates().isEmpty(), "no rate should be kept");
+            helper.assertTrue(receiver.output().extractItem(0, 64, true).isEmpty(), "no iron should arrive");
+            helper.assertTrue(receiver.energy().getEnergyStored() == 1_000_000, "no energy should be spent");
+            helper.succeed();
         });
     }
 
@@ -500,9 +561,9 @@ public final class StellarHarvestGameTests {
     public static void brokenReceiverKeepsBuffer(GameTestHelper helper) {
         UUID owner = UUID.randomUUID();
         Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
-        fleet.addStandardAsteroids(StellarHarvest.id("iron"), 16);
+        fleet.addStandardAsteroids(StellarHarvest.id("coal"), 16);
         fleet.addRobots(3, 1000);
-        fleet.setAssigned(StellarHarvest.id("iron"), 3, 1000);
+        fleet.setAssigned(StellarHarvest.id("coal"), 3, 1000);
 
         helper.setBlock(MACHINE, ModBlocks.ORBITAL_RECEIVER.get());
         OrbitalReceiverBlockEntity first = helper.getBlockEntity(MACHINE);
@@ -511,10 +572,10 @@ public final class StellarHarvestGameTests {
         first.energy().receiveEnergy(1_000_000, false);
 
         helper.runAfterDelay(25, () -> {
-            long produced = fleet.buffer().count(Items.IRON_INGOT);
+            long produced = fleet.buffer().count(Items.COAL);
             helper.assertTrue(produced > 0, "first receiver produced nothing");
             helper.destroyBlock(MACHINE);
-            helper.assertTrue(fleet.buffer().count(Items.IRON_INGOT) == produced, "buffer lost when the receiver broke");
+            helper.assertTrue(fleet.buffer().count(Items.COAL) == produced, "buffer lost when the receiver broke");
 
             BlockPos second = MACHINE.east();
             helper.setBlock(second, ModBlocks.ORBITAL_RECEIVER.get());
@@ -522,7 +583,7 @@ public final class StellarHarvestGameTests {
             replacement.setOwner(owner, "test");
             fleet.setReceiver(GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(second)));
             helper.succeedWhen(() -> helper.assertTrue(
-                    replacement.output().extractItem(0, 64, true).is(Items.IRON_INGOT),
+                    replacement.output().extractItem(0, 64, true).is(Items.COAL),
                     "new receiver should give access to the stored items"));
         });
     }
@@ -536,6 +597,221 @@ public final class StellarHarvestGameTests {
                 && iron.color() == 0xD8D8D8, "iron asteroid shape/color not loaded");
         helper.assertTrue(zombie != null && AsteroidResolver.isAvailable(zombie), "zombie asteroid should be available");
         helper.assertTrue(registry.size() > 100, "expected the Mystical Agriculture resource list, got " + registry.size());
+        helper.succeed();
+    }
+    // ---- multiblocks
+
+    /** Builds a launch pad whose controller sits at (4, 1, 0) facing north; the pad covers x 2..6, z 0..4. */
+    private static LaunchPadControllerBlockEntity buildPad(GameTestHelper helper) {
+        BlockPos controller = new BlockPos(4, 1, 0);
+        helper.setBlock(controller, ModBlocks.LAUNCH_PAD_CONTROLLER.get().defaultBlockState()
+                .setValue(OwnedMachineBlock.FACING, Direction.NORTH));
+        for (int x = 2; x <= 6; x++) {
+            for (int z = 0; z <= 4; z++) {
+                BlockPos p = new BlockPos(x, 1, z);
+                if (!p.equals(controller)) helper.setBlock(p, (x + z) % 2 == 0 ? ModBlocks.LAUNCH_PLATE.get() : ModBlocks.LAUNCH_PLATE_HAZARD.get());
+            }
+        }
+        helper.setBlock(new BlockPos(4, 1, 2), ModBlocks.LAUNCH_WELL.get());
+        helper.setBlock(new BlockPos(6, 1, 1), ModBlocks.ENERGY_PORT.get());
+        helper.setBlock(new BlockPos(2, 1, 3), ModBlocks.ITEM_PORT.get());
+        return helper.getBlockEntity(controller);
+    }
+
+    private static void tower(GameTestHelper helper, int material, int floors, boolean cap) {
+        for (int y = 2; y <= 12; y++) helper.setBlock(new BlockPos(2, y, 4), Blocks.AIR);
+        for (int i = 0; i < floors; i++) helper.setBlock(new BlockPos(2, 2 + i, 4), ModBlocks.SERVICE_TOWERS.get(material - 2).get());
+        if (cap) helper.setBlock(new BlockPos(2, 2 + floors, 4), ModBlocks.SERVICE_TOWER_CAP.get());
+    }
+
+    /** The pad forms with plates, a well and edge ports; its tower sets the tier (material, floors - 1, cap needed). */
+    @GameTest(template = LARGE)
+    public static void launchPadTierFollowsTower(GameTestHelper helper) {
+        LaunchPadControllerBlockEntity pad = buildPad(helper);
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(pad.isFormed(), "the pad should be formed");
+        // clients get the well's position for the launch animation
+        CompoundTag sync = pad.getUpdateTag(helper.getLevel().registryAccess());
+        helper.assertTrue(sync.contains("Well") && BlockPos.of(sync.getLong("Well")).equals(helper.absolutePos(new BlockPos(4, 1, 2))),
+                "the update tag should carry the launch well");
+        helper.assertTrue(pad.maxTier() == 1, "no tower: tier 1, got " + pad.maxTier());
+        helper.assertTrue(pad.shape().ports().size() == 2, "both ports should be found");
+        tower(helper, 2, 3, true);
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(pad.maxTier() == 2, "copper, 3 floors: tier 2, got " + pad.maxTier());
+        tower(helper, 3, 3, true);
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(pad.maxTier() == 2, "steel, 3 floors: still tier 2, got " + pad.maxTier());
+        tower(helper, 6, 7, true);
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(pad.maxTier() == 6, "unobtainium, 7 floors: tier 6, got " + pad.maxTier());
+        tower(helper, 6, 7, false);
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(pad.maxTier() == 1, "no cap: tier 1, got " + pad.maxTier());
+        helper.setBlock(new BlockPos(4, 1, 2), ModBlocks.LAUNCH_PLATE.get());
+        pad.recheck(helper.getLevel());
+        helper.assertFalse(pad.isFormed(), "without its well the pad must not form");
+        helper.succeed();
+    }
+
+    /** Ports forward the controller's capabilities only while the structure is formed. */
+    @GameTest(template = LARGE)
+    public static void launchPadPortsForwardCapabilities(GameTestHelper helper) {
+        LaunchPadControllerBlockEntity pad = buildPad(helper);
+        pad.recheck(helper.getLevel());
+        var energy = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(new BlockPos(6, 1, 1)), null);
+        helper.assertTrue(energy != null && energy.receiveEnergy(1000, false) == 1000, "the energy port should feed the controller");
+        helper.assertTrue(pad.energy().getEnergyStored() == 1000, "the controller should hold the energy");
+        var items = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(new BlockPos(2, 1, 3)), null);
+        helper.assertTrue(items != null && items.insertItem(0, new ItemStack(ModItems.drone(1)), false).isEmpty(),
+                "the item port should take drones");
+        helper.setBlock(new BlockPos(4, 1, 2), Blocks.AIR);
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK,
+                helper.absolutePos(new BlockPos(6, 1, 1)), null) == null, "an unformed pad's port exposes nothing");
+        helper.succeed();
+    }
+
+    /** A pad only launches drones up to its tower tier; the single-block launcher stops at tier 2. */
+    @GameTest(template = LARGE)
+    public static void launchersRespectTheirMaxTier(GameTestHelper helper) {
+        UUID owner = UUID.randomUUID();
+        LaunchPadControllerBlockEntity pad = buildPad(helper);
+        tower(helper, 2, 3, true);
+        pad.setOwner(owner, "test");
+        pad.energy().receiveEnergy(50_000_000, false);
+        pad.automationInventory().insertItem(0, new ItemStack(ModItems.drone(3)), false);
+        pad.serverTick(helper.getLevel());
+        helper.assertTrue(pad.status() == OrbitalLauncherBlockEntity.STATUS_TIER_TOO_HIGH, "a T3 drone needs a T3 tower");
+        pad.inventory().setStackInSlot(0, new ItemStack(ModItems.drone(2)));
+        pad.serverTick(helper.getLevel());
+        Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
+        helper.assertTrue(fleet.robots(2) == 1, "the T2 drone should launch from a copper tower");
+
+        BlockPos single = new BlockPos(8, 1, 8);
+        helper.setBlock(single, ModBlocks.ORBITAL_LAUNCHER.get());
+        OrbitalLauncherBlockEntity launcher = helper.getBlockEntity(single);
+        launcher.setOwner(owner, "test");
+        launcher.energy().receiveEnergy(50_000_000, false);
+        launcher.automationInventory().insertItem(0, new ItemStack(ModItems.drone(3)), false);
+        launcher.serverTick(helper.getLevel());
+        helper.assertTrue(launcher.status() == OrbitalLauncherBlockEntity.STATUS_TIER_TOO_HIGH,
+                "the single-block launcher should refuse T3 drones");
+        helper.succeed();
+    }
+
+    /** Capture dish: base 3x3x2 with the controller in a side, stepped 5x5 dish, mast and focus. */
+    @GameTest(template = LARGE)
+    public static void captureDishForms(GameTestHelper helper) {
+        BlockPos controller = new BlockPos(4, 2, 2);
+        for (int y = 1; y <= 2; y++) {
+            for (int x = 3; x <= 5; x++) {
+                for (int z = 2; z <= 4; z++) helper.setBlock(new BlockPos(x, y, z), ModBlocks.MACHINE_CASING.get());
+            }
+        }
+        helper.setBlock(controller, ModBlocks.CAPTURE_DISH_CONTROLLER.get().defaultBlockState()
+                .setValue(OwnedMachineBlock.FACING, Direction.NORTH));
+        helper.setBlock(new BlockPos(5, 1, 3), ModBlocks.ITEM_PORT.get());
+        helper.setBlock(new BlockPos(3, 1, 3), ModBlocks.ENERGY_PORT.get());
+        CaptureDishControllerBlockEntity dish = helper.getBlockEntity(controller);
+        dish.recheck(helper.getLevel());
+        helper.assertFalse(dish.shape().formed(), "no dish yet");
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                int ring = Math.max(Math.abs(dx), Math.abs(dz));
+                helper.setBlock(new BlockPos(4 + dx, 3 + ring, 3 + dz), ModBlocks.DISH_PANEL.get());
+            }
+        }
+        helper.setBlock(new BlockPos(4, 4, 3), ModBlocks.DISH_MAST.get());
+        helper.setBlock(new BlockPos(4, 5, 3), ModBlocks.DISH_MAST.get());
+        helper.setBlock(new BlockPos(4, 6, 3), ModBlocks.DISH_FOCUS.get());
+        dish.recheck(helper.getLevel());
+        helper.assertTrue(dish.shape().formed(), "the dish should be formed");
+        helper.assertTrue(dish.shape().ports().size() == 2, "both ports should be found");
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
+                helper.absolutePos(new BlockPos(5, 1, 3)), null) != null, "the item port should expose the buffer");
+        // formed: the dish blocks hide behind the smooth render; broken: they show again
+        helper.assertBlockProperty(new BlockPos(2, 5, 1), DishPartBlock.FORMED, true);
+        helper.assertBlockProperty(new BlockPos(4, 5, 3), DishPartBlock.FORMED, true);
+        // formed shapes: the yoke's foot (center panel) and masts stay solid, the swept panels and focus go empty
+        helper.assertTrue(collision(helper, new BlockPos(4, 3, 3)).equals(Shapes.block()), "the center panel stays solid");
+        helper.assertTrue(collision(helper, new BlockPos(4, 4, 3)).equals(Shapes.block()), "the masts stay solid");
+        helper.assertTrue(collision(helper, new BlockPos(2, 5, 1)).isEmpty(), "outer panels lose their collision");
+        helper.assertTrue(collision(helper, new BlockPos(4, 6, 3)).isEmpty(), "the focus loses its collision");
+        helper.setBlock(new BlockPos(4, 6, 3), Blocks.AIR);
+        dish.recheck(helper.getLevel());
+        helper.assertFalse(dish.shape().formed(), "no focus, no dish");
+        helper.assertBlockProperty(new BlockPos(2, 5, 1), DishPartBlock.FORMED, false);
+        helper.assertBlockProperty(new BlockPos(4, 4, 3), DishPartBlock.FORMED, false);
+        helper.assertFalse(collision(helper, new BlockPos(2, 5, 1)).isEmpty(), "unformed panels are solid again");
+        helper.succeed();
+    }
+
+    private static VoxelShape collision(GameTestHelper helper, BlockPos rel) {
+        BlockPos pos = helper.absolutePos(rel);
+        return helper.getLevel().getBlockState(pos).getCollisionShape(helper.getLevel(), pos);
+    }
+
+    /** The array has 1 channel; each relay on one of its 5 horseshoe slots adds one. Elsewhere a relay counts for nothing. */
+    @GameTest(template = LARGE)
+    public static void relaysAddScanChannels(GameTestHelper helper) {
+        BlockPos at = new BlockPos(4, 1, 4);
+        helper.setBlock(at, ModBlocks.TARGETING_ARRAY.get().defaultBlockState().setValue(OwnedMachineBlock.FACING, Direction.NORTH));
+        TargetingArrayBlockEntity array = helper.getBlockEntity(at);
+        array.refreshRelays(helper.getLevel());
+        helper.assertTrue(array.activeChannels() == 1, "1 channel without relays, got " + array.activeChannels());
+        ItemStack beacon = ModItems.TARGETING_BEACON.get().forTarget(StellarHarvest.id("stone"));
+        helper.assertFalse(array.inventory().isItemValid(1, beacon), "channel 2 is locked without a relay");
+        // in front of the array (north, its screen side) and too far: not slots
+        helper.setBlock(new BlockPos(4, 1, 2), ModBlocks.TARGETING_RELAY.get());
+        helper.setBlock(new BlockPos(1, 1, 4), ModBlocks.TARGETING_RELAY.get());
+        array.refreshRelays(helper.getLevel());
+        helper.assertTrue(array.activeChannels() == 1, "relays off their slots must not count, got " + array.activeChannels());
+        List<BlockPos> slots = TargetingArrayBlockEntity.relaySlots(helper.absolutePos(at), Direction.NORTH);
+        helper.assertTrue(slots.contains(helper.absolutePos(new BlockPos(4, 1, 6))), "the back middle should be a slot");
+        helper.assertTrue(slots.contains(helper.absolutePos(new BlockPos(2, 1, 4))), "the sides should be slots");
+        for (BlockPos slot : slots) helper.getLevel().setBlockAndUpdate(slot, ModBlocks.TARGETING_RELAY.get().defaultBlockState());
+        array.refreshRelays(helper.getLevel());
+        helper.assertTrue(array.activeChannels() == 6, "5 relays give 6 channels, got " + array.activeChannels());
+        helper.assertTrue(array.inventory().isItemValid(5, beacon), "channel 6 is open with 5 relays");
+        helper.getLevel().setBlockAndUpdate(slots.get(2), Blocks.AIR.defaultBlockState());
+        array.refreshRelays(helper.getLevel());
+        helper.assertTrue(array.activeChannels() == 5, "4 relays: 5 channels, got " + array.activeChannels());
+        helper.succeed();
+    }
+
+    /** With GuideME installed, book + Targeting Core crafts the Stellar Harvest guide. */
+    @GameTest(template = EMPTY)
+    public static void guideRecipeLoadsWithGuideMe(GameTestHelper helper) {
+        var recipe = helper.getLevel().getRecipeManager().byKey(StellarHarvest.id("guide"));
+        helper.assertTrue(recipe.isPresent() == ModList.get().isLoaded("guideme"),
+                "the guide recipe must load exactly when GuideME is installed");
+        recipe.ifPresent(holder -> helper.assertTrue(BuiltInRegistries.ITEM.getKey(
+                        holder.value().getResultItem(helper.getLevel().registryAccess()).getItem())
+                .equals(ResourceLocation.fromNamespaceAndPath("guideme", "guide")), "the recipe should give the guide"));
+        helper.succeed();
+    }
+    /** The console is two blocks: the lower half holds the fleet summary, breaking the screen removes both. */
+    @GameTest(template = LARGE)
+    public static void terminalConsoleHalvesAndSummary(GameTestHelper helper) {
+        UUID owner = UUID.randomUUID();
+        BlockPos lower = new BlockPos(4, 1, 4);
+        var state = ModBlocks.FLEET_TERMINAL.get().defaultBlockState().setValue(OwnedMachineBlock.FACING, Direction.NORTH);
+        helper.setBlock(lower, state.setValue(FleetTerminalBlock.HALF, DoubleBlockHalf.LOWER));
+        helper.setBlock(lower.above(), state.setValue(FleetTerminalBlock.HALF, DoubleBlockHalf.UPPER));
+        FleetTerminalBlockEntity terminal = helper.getBlockEntity(lower);
+        helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(lower.above())) == null,
+                "only the lower half holds the block entity");
+        terminal.setOwner(owner, "test");
+        terminal.sample(helper.getLevel());
+        helper.assertFalse(terminal.hasReceiver(), "no receiver yet");
+        Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
+        fleet.setReceiver(GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(new BlockPos(0, 1, 0))));
+        terminal.sample(helper.getLevel());
+        helper.assertTrue(terminal.hasReceiver(), "the summary should see the receiver");
+        helper.assertTrue(terminal.robots() == 0 && terminal.rate() == 0, "an empty fleet produces nothing");
+        helper.getLevel().destroyBlock(helper.absolutePos(lower.above()), false);
+        helper.assertBlockNotPresent(ModBlocks.FLEET_TERMINAL.get(), lower);
         helper.succeed();
     }
 }

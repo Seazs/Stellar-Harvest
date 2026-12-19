@@ -167,6 +167,7 @@ public class StellarHarvestJadePlugin implements IWailaPlugin {
                 data.putBoolean("Active", receiver.isActive());
                 data.putLong("Buffered", receiver.bufferedTotal());
                 data.putDouble("Rate", receiver.lastRates().values().stream().mapToDouble(Double::doubleValue).sum());
+                data.putInt("Blocked", receiver.blockedTier());
             }
         }
 
@@ -182,6 +183,10 @@ public class StellarHarvestJadePlugin implements IWailaPlugin {
             tooltip.add(Component.translatable("jade.stellarharvest.receiver.rate", Format.rate(data.getDouble("Rate"))));
             tooltip.add(Component.translatable("jade.stellarharvest.receiver.buffer",
                     Format.compact(data.getLong("Buffered"))).withStyle(ChatFormatting.GRAY));
+            if (data.getInt("Blocked") > 0) {
+                tooltip.add(Component.translatable("jade.stellarharvest.receiver.tier_limit", data.getInt("Blocked"))
+                        .withStyle(ChatFormatting.GOLD));
+            }
         }
 
         @Override

@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:tag_empty",
+      "tag": "c:ingots/unobtainium"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "M": {
+      "tag": "c:nether_stars"
+    },
+    "S": {
+      "item": "stellarharvest:service_tower_vibranium"
+    }
+  },
+  "pattern": [
+    "MBM",
+    "BSB",
+    "MBM"
+  ],
+  "result": {
+    "count": 4,
+    "id": "stellarharvest:service_tower_unobtainium"
+  }
+}

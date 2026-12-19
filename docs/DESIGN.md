@@ -107,7 +107,8 @@ Delivery plan: **v1 is per player**, with data keyed by an abstract "owner ID" (
 - The launcher has **no speed cap** (2026-12-18): no FE input limit per tick, and it launches as many drones per
   tick as its energy pays for. Buffer: 50M FE.
   Cost = 50 k FE × 4^(tier − 1): tier 1 = 50 k FE, tier 6 ≈ 51 M FE.
-- **Receiver**: paid **per item received**, based on the resource tier: 50 FE × 2^(tier − 1) per item.
+- **Receiver**: paid **per item received**, based on the resource tier: 200 FE × 2.5^(tier − 1) per item for the
+  single-block receiver, half for the capture dish (revised 2026-12-19, was 50 FE × 2^(tier − 1)).
   A big fleet needs a big power plant. Without enough energy, throughput is throttled: production waits in the
   buffer, and that buffer is capped.
 - Every value is in the server config.
@@ -173,7 +174,7 @@ can change them.
   capacity was added. On 2026-12-18, the overtier bonus (×2 instead of ×4) and the slowdown (2 → 2.5) were tuned
   so that 64 tier 6 drones on iron gave 216/s → now ≈ 10/s, and on unobtainium ≈ 2/s (targets set by the author).
   One full beacon (64 drones), matched tier: T1 on iron 0.42/s … T6 on unobtainium 2.2/s. T6 on iron 9.6/s.
-- Launch / install: 50 k FE × 4^(tier − 1). Receiver: 50 FE × 2^(tier − 1) per item.
+- Launch / install: 50 k FE × 4^(tier − 1). Receiver: 200 FE × 2.5^(tier − 1) per item (dish: half).
 - Receiver: one active receiver per player (the last one placed, or the one sneak-used). It pushes up to 64
   stacks/s into adjacent inventories and can be extracted from by pipes or AE2.
 
@@ -211,10 +212,90 @@ can change them.
   community translations.
 - Not planned: drone modules, orbital events (author not convinced).
 
-## Multiblock launcher (later)
-- A **controller** plus a fixed structure of casing blocks, validated by the controller.
-- Energy and items enter through **ports**.
-- "Formed" rendering and a launch animation in a later update.
+## Multiblocks and block overhaul (phase 3)
+Validated with concept sheets (`tools/multiblock_concepts.py`). Style: **AE2 / Refined Storage**
+(light gray casings, one colored accent per machine).
+
+### Launcher: launch pad with an upgradable service tower
+- 5×5 pad in front of the **controller** (controller in the middle of one edge, facing out). Center =
+  **launch well**; every other cell = **launch plate** (plain or hazard-striped, both accepted) or an
+  **energy port** / **item port** (on the edge).
+- A **service tower** on any corner: a stack of segments of one material, topped by a **tower cap**.
+  Max drone tier = material tier, and each tier needs one more floor:
+  no tower T1 · copper T2 (3 floors) · steel T3 (4) · allthemodium T4 (5) · vibranium T5 (6) ·
+  unobtainium T6 (7). Effective tier = min(material tier, floors − 1); no cap → T1.
+- Upgrading = rebuilding the tower higher with the new material (segments drop as items).
+- The pad re-checks its structure once per second; ports forward energy/items to the controller.
+- Launch animation: particles rise out of the well.
+- The single-block launcher stays for the start, capped at **T2** (config `launcher.singleBlockMaxTier`).
+### Receiver: capture dish
+- Lore: drones send cargo capsules back; the dish brakes them with a magnetic field
+  (= the energy cost per item).
+- 3×3 base, 2 high (controller and ports), 5×5 stepped dish on top, 2-block central mast and a
+  glowing focus. Needs sky access.
+- Once formed, the placed blocks render as one smooth dish; capsules fall onto the focus as
+  green trails (visual only).
+- **No item filtering**: plain item and energy ports; sorting is left to logistics mods.
+- Larger dishes (7×7, 9×9) lower the FE per item.
+- The single-block receiver stays for the early game.
+
+### Terminal
+- **Option A chosen (2026-12-19): standing console, 1×2**. Lower half: pedestal + sloped keyboard (holds the
+  block entity); upper half: screen. Either half opens the fleet screen; breaking either removes both.
+- Live in-world screen (implemented): total items/s, drones in orbit, a 16-sample bar graph (one sample every
+  5 s); blinking "NO RECEIVER" alert when the owner has no active receiver. Drawn only within 24 blocks.
+
+### Targeting array: holographic table + mini-dish relays
+- The targeting array block becomes a **holographic table** (¾ block high): a hologram of the asteroid
+  belt turns above it; the targeted asteroid blinks, turns green when found.
+- **Relays** (mini-dish on a pole), with sky access: **+1 scan channel each**. Revised 2026-12-19: the array
+  has **1 channel** alone and **6 with 5 relays**. The relays go on **imposed slots** around the table: a
+  horseshoe two blocks away on the table's level, open on the screen side (both sides + the 3 back cells).
+  Checked every 2 seconds.
+- A channel that loses its relay pauses (energy refunded); its beacon can still be taken out.
+
+### Implementation notes (2026-12-19)
+- Shared parts: **Machine Casing**, **Energy Port** and **Item Port** are used by both the launch pad and the
+  capture dish. Ports forward the controller's capabilities only while the structure is formed.
+- Relays need the open sky; a relay can sit on the slots of two arrays at once.
+- Capture dish: ×0.5 FE per item (`receiver.captureDishEnergyMultiplier`).
+- Single-block receiver limited to tier 1-2 resources (validated 2026-12-19, `receiver.singleBlockMaxTier`):
+  higher-tier production is not received at all while only a single-block receiver is active (it does not pile
+  up as pending); Jade shows "Tier N+ resources need a capture dish". Iron being tier 3 (Mystical Agriculture
+  tiers), the dish becomes the mid-game goal. Receiver energy cost raised at the same time (config keys renamed
+  `itemEnergyCost` / `itemEnergyTierMultiplier` so existing worlds get the new defaults).
+- Launch trail: flame/smoke particles are "always visible" and fill the path flown each tick, so the trail
+  follows the capsule up to its 110-block ceiling (vanilla drops particles past 32 blocks from the camera).
+- Tower segment recipes use `c:ingots/<material>`; when a tag is empty (no steel / Allthemodium in the pack), a
+  fallback recipe upgrades the previous segment with iron blocks, netherite or nether stars.
+- In-game guide: **GuideME**, optional (data-driven guide `stellarharvest:guide`, recipe book + Targeting Core,
+  only loaded with GuideME). Pages in `assets/stellarharvest/guides/stellarharvest/guide/` (EN, `_fr_fr/` FR).
+- Launch effects are throttled (at most one every 2 s, single launcher and pad alike),
+  whatever the number of drones launched per tick; the firework sound was replaced by a low whoosh. The launch
+  visual itself is to be redesigned (options proposed 2026-12-19).
+- Formed capture dish (implemented 2026-12-19): panels, masts and focus get `formed=true` and stop rendering
+  (collision kept); the controller's renderer draws the dish instead. Breaking any part restores the blocks within
+  1 s.
+- Formed dish look (validated 2026-12-19, "radio telescope" option B, after the user found the first smooth dish
+  too narrow and floating): faceted reflector Ø 6.5 (focal 2.5, depth ~1.05), paneled rim band with zigzag seams,
+  solid back cone down to a round cabin, tilted 30° toward the back of the controller on a yoke (turntable,
+  pedestal, two arms, elevation axle 2 blocks above the base), quadrupod to the focus housing, green focus kept.
+  Shape constants at the top of `CaptureDishRenderer`; proposal sheet: `report_renders.py` -> `dish_options.png`.
+- Dish animation and hitbox (validated 2026-12-19): a dish that forms in front of the player starts level (0°, like
+  the blocks it is built from), tilts to 30° over 4 s, then turns slowly on its turntable forever (one turn per
+  72 s). Loaded already formed, it shows up tilted and turning. Once formed, the center panel and the masts (where
+  the yoke and cabin stand) keep full-block shapes; the other panels and the focus, which the turning dish only
+  sweeps, have no collision and no outline. Capsule trails aim 1.7 blocks above the focus block.
+- Terminal reworked to match concept A: solid lower half (pedestal + flat keyboard desk), screen panel above;
+  textures drawn at the exact pixels of each face.
+- Report renders from the real assets: `python tools/report_renders.py .` -> `build/previews/report/`.
+- Launch animation (implemented 2026-12-19, option A "capsule"; revised the same day): block event from the server
+  at most every 1.5 s, animations overlap (up to 8). Client-side capsule rising out of the well over 0.7 s of
+  ignition (smoke ring), then accelerating to 110 blocks in 3.6 s on a flame trail, leaning 2°-7° toward a random
+  heading (seeded by the event, the same for every player). Smaller capsule from the top of the single-block
+  launcher. Sound: one of the three riptide whooshes, with volume and pitch spread.
+- Terminal: both halves reach the back of the block (flush against a wall); inventory icon scaled to fit its slot.
+- Still to do: Jade lines for pad tier / dish state.
 
 ## Open questions
 - [ ] Tier 6 drone material: should it be at least as rare as vibranium/unobtainium?

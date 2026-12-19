@@ -31,8 +31,10 @@ public final class ModItems {
         }
         ITEMS.registerSimpleBlockItem(ModBlocks.ORBITAL_LAUNCHER);
         ITEMS.registerSimpleBlockItem(ModBlocks.TARGETING_ARRAY);
+        ITEMS.registerSimpleBlockItem(ModBlocks.TARGETING_RELAY);
         ITEMS.registerSimpleBlockItem(ModBlocks.ORBITAL_RECEIVER);
         ITEMS.registerSimpleBlockItem(ModBlocks.FLEET_TERMINAL);
+        for (var block : ModBlocks.multiblockParts()) ITEMS.registerSimpleBlockItem(block);
     }
 
     private ModItems() {}

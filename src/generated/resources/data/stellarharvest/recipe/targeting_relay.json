@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "stellarharvest:targeting_core"
+    },
+    "G": {
+      "tag": "c:glass_panes"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "GCG",
+    " I ",
+    "IRI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:targeting_relay"
+  }
+}

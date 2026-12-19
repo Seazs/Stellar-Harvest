@@ -43,10 +43,10 @@ public class TargetingArrayScreen extends AbstractContainerScreen<TargetingArray
      * Telescope view, top to bottom: title line (0-11), asteroid and reticle (centre 33, corners at 16-50),
      * class banner (53-64), capacity and richness line (66-75). Nothing overlaps, in any language.
      */
-    private static final int VIEW_X = 80, VIEW_Y = 18, VIEW_W = 122, VIEW_H = 76;
+    private static final int VIEW_X = 150, VIEW_Y = 18, VIEW_W = 122, VIEW_H = 76;
     private static final int VIEW_CENTER_Y = 33, FOUND_GAP = 17, BANNER_Y = 53, STATS_Y = 66;
-    private static final int WAVE_X = 80, WAVE_Y = 97, WAVE_W = 82, WAVE_H = 20;
-    private static final int ENERGY_X = 8, ENERGY_Y = 108, ENERGY_W = 66, ENERGY_H = 6;
+    private static final int WAVE_X = 150, WAVE_Y = 97, WAVE_W = 82, WAVE_H = 20;
+    private static final int ENERGY_X = 8, ENERGY_Y = 108, ENERGY_W = 136, ENERGY_H = 6;
     private static final int CHANNEL_TEXT_W = 42;
     private static final int CHANNEL_W = 68;
     private static final int REVEAL_TICKS = 24;
@@ -70,6 +70,7 @@ public class TargetingArrayScreen extends AbstractContainerScreen<TargetingArray
         imageWidth = TargetingArrayMenu.WIDTH;
         imageHeight = TargetingArrayMenu.HEIGHT;
         inventoryLabelY = TargetingArrayMenu.INVENTORY_Y - 11;
+        inventoryLabelX = TargetingArrayMenu.INVENTORY_X;
         titleLabelY = 5;
         Random random = new Random(11);
         for (float[] star : stars) {
@@ -165,7 +166,9 @@ public class TargetingArrayScreen extends AbstractContainerScreen<TargetingArray
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
         panel(g, x, y, imageWidth, imageHeight);
-        for (Slot slot : menu.slots) inset(g, x + slot.x - 1, y + slot.y - 1, 18, 18, 0xFF8B8B8B);
+        for (Slot slot : menu.slots) {
+            if (slot.isActive()) inset(g, x + slot.x - 1, y + slot.y - 1, 18, 18, 0xFF8B8B8B);
+        }
         renderChannels(g, x, y);
         // energy gauge
         inset(g, x + ENERGY_X, y + ENERGY_Y, ENERGY_W, ENERGY_H, 0xFF281414);
@@ -178,9 +181,16 @@ public class TargetingArrayScreen extends AbstractContainerScreen<TargetingArray
     private void renderChannels(GuiGraphics g, int x, int y) {
         TargetingArrayBlockEntity array = array();
         for (int i = 0; i < TargetingArrayBlockEntity.CHANNELS; i++) {
-            int cy = y + TargetingArrayMenu.CHANNEL_Y + i * TargetingArrayMenu.CHANNEL_SPACING - 1;
-            int tx = x + 30;
-            if (i == selected) g.renderOutline(x + 6, cy - 2, CHANNEL_W, 22, 0xFFFFFFFF);
+            int cx = x + TargetingArrayMenu.channelX(i);
+            int cy = y + TargetingArrayMenu.channelY(i) - 1;
+            int tx = cx + 24;
+            if (i >= menu.activeChannels() && !menu.getSlot(i).hasItem()) {
+                inset(g, cx, cy - 2, CHANNEL_W, 22, 0xFFA8A8A8);
+                ScreenText.fitCentered(g, font, Component.translatable("gui.stellarharvest.array.locked"),
+                        cx + CHANNEL_W / 2, cy + 5, CHANNEL_W - 6, 0xFF606060, false);
+                continue;
+            }
+            if (i == selected) g.renderOutline(cx, cy - 2, CHANNEL_W, 22, 0xFFFFFFFF);
             ResourceLocation target = slotTarget(i);
             AsteroidClass last = array == null ? null : array.channel(i).lastClass();
             ResourceLocation shown = target != null ? target : array == null ? null : array.channel(i).lastTarget();
@@ -194,7 +204,8 @@ public class TargetingArrayScreen extends AbstractContainerScreen<TargetingArray
                 inset(g, tx, cy + 11, 42, 5, 0xFF1E222C);
                 int w = 40 * menu.progress(i) / 1000;
                 g.fill(tx + 1, cy + 12, tx + 1 + w, cy + 15, status == TargetingArrayBlockEntity.STATUS_NO_ENERGY ? RED : CYAN);
-            } else if (status == TargetingArrayBlockEntity.STATUS_INVALID_TARGET || status == TargetingArrayBlockEntity.STATUS_NO_OWNER) {
+            } else if (status == TargetingArrayBlockEntity.STATUS_INVALID_TARGET || status == TargetingArrayBlockEntity.STATUS_NO_OWNER
+                    || status == TargetingArrayBlockEntity.STATUS_NO_RELAY) {
                 g.drawString(font, "!", tx, cy + 10, 0xFFB02020, false);
             } else if (last != null && (target == null || target.equals(array.channel(i).lastTarget()))) {
                 ScreenText.fit(g, font, last.displayName(), tx, cy + 10, CHANNEL_TEXT_W, darker(last.color()), false);
@@ -355,8 +366,7 @@ public class TargetingArrayScreen extends AbstractContainerScreen<TargetingArray
         }
         TargetingArrayBlockEntity array = array();
         for (int i = 0; i < TargetingArrayBlockEntity.CHANNELS; i++) {
-            int cy = TargetingArrayMenu.CHANNEL_Y + i * TargetingArrayMenu.CHANNEL_SPACING - 1;
-            if (mx >= 28 && mx < 6 + CHANNEL_W && my >= cy - 2 && my < cy + 20) {
+            if (overChannelText(i, mx, my)) {
                 return channelTooltip(i, array);
             }
         }
@@ -376,9 +386,20 @@ public class TargetingArrayScreen extends AbstractContainerScreen<TargetingArray
         return null;
     }
 
+    /** Over the text part of a channel cell (not its slot). */
+    private static boolean overChannelText(int i, int mx, int my) {
+        int cx = TargetingArrayMenu.channelX(i), cy = TargetingArrayMenu.channelY(i) - 1;
+        return mx >= cx + 22 && mx < cx + CHANNEL_W && my >= cy - 2 && my < cy + 20;
+    }
+
     private List<Component> channelTooltip(int i, @Nullable TargetingArrayBlockEntity array) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("gui.stellarharvest.array.channel", i + 1));
+        if (i >= menu.activeChannels()) {
+            lines.add(Component.translatable("gui.stellarharvest.array.locked.tooltip", i + 1 - TargetingArrayBlockEntity.BASE_CHANNELS)
+                    .withStyle(ChatFormatting.GRAY));
+            if (!menu.getSlot(i).hasItem()) return lines;
+        }
         Component status = switch (menu.status(i)) {
             case TargetingArrayBlockEntity.STATUS_SCANNING -> Component.translatable("gui.stellarharvest.array.scanning",
                     resourceName(slotTarget(i)), menu.progress(i) / 10);
@@ -387,6 +408,8 @@ public class TargetingArrayScreen extends AbstractContainerScreen<TargetingArray
             case TargetingArrayBlockEntity.STATUS_INVALID_TARGET -> Component.translatable("gui.stellarharvest.launcher.invalid_target")
                     .withStyle(ChatFormatting.RED);
             case TargetingArrayBlockEntity.STATUS_NO_OWNER -> Component.translatable("gui.stellarharvest.launcher.no_owner")
+                    .withStyle(ChatFormatting.RED);
+            case TargetingArrayBlockEntity.STATUS_NO_RELAY -> Component.translatable("gui.stellarharvest.array.no_relay")
                     .withStyle(ChatFormatting.RED);
             default -> Component.translatable("gui.stellarharvest.array.idle").withStyle(ChatFormatting.GRAY);
         };
@@ -402,8 +425,7 @@ public class TargetingArrayScreen extends AbstractContainerScreen<TargetingArray
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int mx = (int) mouseX - leftPos, my = (int) mouseY - topPos;
         for (int i = 0; i < TargetingArrayBlockEntity.CHANNELS; i++) {
-            int cy = TargetingArrayMenu.CHANNEL_Y + i * TargetingArrayMenu.CHANNEL_SPACING - 1;
-            if (mx >= 28 && mx < 6 + CHANNEL_W && my >= cy - 2 && my < cy + 20) {
+            if (overChannelText(i, mx, my)) {
                 selected = i;
                 return true;
             }

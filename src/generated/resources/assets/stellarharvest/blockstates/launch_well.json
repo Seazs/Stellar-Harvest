@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "stellarharvest:block/launch_well"
+    },
+    "active=true": {
+      "model": "stellarharvest:block/launch_well_on"
+    }
+  }
+}

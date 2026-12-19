@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "guideme"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "stellarharvest:targeting_core"
+    }
+  ],
+  "result": {
+    "components": {
+      "guideme:guide_id": "stellarharvest:guide"
+    },
+    "count": 1,
+    "id": "guideme:guide"
+  }
+}

@@ -22,8 +22,10 @@ public final class ModCreativeTabs {
             .displayItems((params, output) -> {
                 output.accept(ModBlocks.ORBITAL_LAUNCHER);
                 output.accept(ModBlocks.TARGETING_ARRAY);
+                output.accept(ModBlocks.TARGETING_RELAY);
                 output.accept(ModBlocks.ORBITAL_RECEIVER);
                 output.accept(ModBlocks.FLEET_TERMINAL);
+                ModBlocks.multiblockParts().forEach(output::accept);
                 output.accept(ModItems.TARGETING_CORE);
                 output.accept(ModItems.THRUSTER);
                 ModItems.DRONES.forEach(output::accept);

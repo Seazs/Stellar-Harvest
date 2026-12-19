@@ -17,6 +17,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
-                ModBlocks.ORBITAL_LAUNCHER.get(), ModBlocks.TARGETING_ARRAY.get(), ModBlocks.ORBITAL_RECEIVER.get(), ModBlocks.FLEET_TERMINAL.get());
+                ModBlocks.ORBITAL_LAUNCHER.get(), ModBlocks.TARGETING_ARRAY.get(), ModBlocks.TARGETING_RELAY.get(), ModBlocks.ORBITAL_RECEIVER.get(), ModBlocks.FLEET_TERMINAL.get());
+        ModBlocks.multiblockParts().forEach(b -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(b.get()));
     }
 }

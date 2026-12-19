@@ -17,14 +17,29 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-/** Targeting Array: 3 beacon slots (one per scan channel) and the player inventory. */
+/**
+ * Targeting Array: 6 beacon slots (one per scan channel, in two columns of 3) and the player inventory. The second
+ * column needs relays: a locked slot accepts nothing, but still shows (and gives back) a beacon left in it.
+ */
 public class TargetingArrayMenu extends AbstractContainerMenu {
-    public static final int WIDTH = 210;
+    public static final int WIDTH = 280;
     public static final int HEIGHT = 214;
     public static final int CHANNEL_X = 9;
     public static final int CHANNEL_Y = 21;
     public static final int CHANNEL_SPACING = 27;
+    public static final int COLUMN_SPACING = 70;
+    public static final int INVENTORY_X = 60;
     public static final int INVENTORY_Y = 133;
+
+    /** Left edge of the channel cell {@code i} (slot at +3). */
+    public static int channelX(int i) {
+        return CHANNEL_X - 3 + (i / 3) * COLUMN_SPACING;
+    }
+
+    /** Slot row of channel {@code i}. */
+    public static int channelY(int i) {
+        return CHANNEL_Y + (i % 3) * CHANNEL_SPACING;
+    }
 
     private final ContainerLevelAccess access;
     private final ContainerData data;
@@ -53,15 +68,26 @@ public class TargetingArrayMenu extends AbstractContainerMenu {
         this.data = data;
         this.pos = pos;
         for (int i = 0; i < TargetingArrayBlockEntity.CHANNELS; i++) {
-            addSlot(new SlotItemHandler(input, i, CHANNEL_X, CHANNEL_Y + i * CHANNEL_SPACING));
+            final int channel = i;
+            addSlot(new SlotItemHandler(input, i, channelX(i) + 3, channelY(i)) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return channel < activeChannels() && OrbitalLauncherBlockEntity.isBeacon(stack);
+                }
+
+                @Override
+                public boolean isActive() {
+                    return channel < activeChannels() || hasItem();
+                }
+            });
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, INVENTORY_Y + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, INVENTORY_Y + 58));
+            addSlot(new Slot(playerInventory, col, INVENTORY_X + col * 18, INVENTORY_Y + 58));
         }
         addDataSlots(data);
     }
@@ -85,6 +111,12 @@ public class TargetingArrayMenu extends AbstractContainerMenu {
 
     public int status(int channel) {
         return data.get(3 + channel * 2);
+    }
+
+    /** Channels usable right now: 3, plus one per relay in range. */
+    public int activeChannels() {
+        int n = data.get(TargetingArrayBlockEntity.DATA_ACTIVE_CHANNELS);
+        return n <= 0 ? TargetingArrayBlockEntity.BASE_CHANNELS : n;
     }
 
     @Override

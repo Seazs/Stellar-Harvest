@@ -2,7 +2,25 @@
   "values": [
     "stellarharvest:orbital_launcher",
     "stellarharvest:targeting_array",
+    "stellarharvest:targeting_relay",
     "stellarharvest:orbital_receiver",
-    "stellarharvest:fleet_terminal"
+    "stellarharvest:fleet_terminal",
+    "stellarharvest:launch_pad_controller",
+    "stellarharvest:launch_plate",
+    "stellarharvest:launch_plate_hazard",
+    "stellarharvest:launch_well",
+    "stellarharvest:service_tower_copper",
+    "stellarharvest:service_tower_steel",
+    "stellarharvest:service_tower_allthemodium",
+    "stellarharvest:service_tower_vibranium",
+    "stellarharvest:service_tower_unobtainium",
+    "stellarharvest:service_tower_cap",
+    "stellarharvest:capture_dish_controller",
+    "stellarharvest:machine_casing",
+    "stellarharvest:dish_panel",
+    "stellarharvest:dish_mast",
+    "stellarharvest:dish_focus",
+    "stellarharvest:energy_port",
+    "stellarharvest:item_port"
   ]
 }

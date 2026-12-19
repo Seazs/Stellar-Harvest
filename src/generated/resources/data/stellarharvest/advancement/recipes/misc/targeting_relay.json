@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_array": {
+      "conditions": {
+        "items": [
+          {
+            "items": "stellarharvest:targeting_array"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "stellarharvest:targeting_relay"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_array"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "stellarharvest:targeting_relay"
+    ]
+  }
+}

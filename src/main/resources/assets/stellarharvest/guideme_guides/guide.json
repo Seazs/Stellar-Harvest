@@ -1,0 +1,6 @@
+{
+  "item_settings": {
+    "display_name": {"translate": "item.stellarharvest.guide"},
+    "tooltip_lines": [{"translate": "item.stellarharvest.guide.tooltip"}]
+  }
+}

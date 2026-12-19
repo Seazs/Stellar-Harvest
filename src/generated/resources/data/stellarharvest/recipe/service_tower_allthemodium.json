@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/allthemodium"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "M": {
+      "tag": "c:ingots/allthemodium"
+    }
+  },
+  "pattern": [
+    "MBM",
+    "B B",
+    "MBM"
+  ],
+  "result": {
+    "count": 4,
+    "id": "stellarharvest:service_tower_allthemodium"
+  }
+}

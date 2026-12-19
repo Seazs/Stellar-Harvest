@@ -60,6 +60,19 @@ public class StellarHarvestJeiPlugin implements IModPlugin {
                 Component.translatable("info.stellarharvest.launcher"));
         registration.addIngredientInfo(new ItemStack(ModBlocks.TARGETING_ARRAY.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("info.stellarharvest.array"));
+        registration.addIngredientInfo(new ItemStack(ModBlocks.TARGETING_RELAY.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("info.stellarharvest.relay"));
+        registration.addIngredientInfo(new ItemStack(ModBlocks.LAUNCH_PAD_CONTROLLER.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("info.stellarharvest.launch_pad"));
+        for (var tower : ModBlocks.SERVICE_TOWERS) {
+            registration.addIngredientInfo(new ItemStack(tower.get()), VanillaTypes.ITEM_STACK,
+                    Component.translatable("info.stellarharvest.service_tower"));
+        }
+        registration.addIngredientInfo(new ItemStack(ModBlocks.CAPTURE_DISH_CONTROLLER.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("info.stellarharvest.capture_dish"));
+        registration.addIngredientInfo(java.util.List.of(new ItemStack(ModBlocks.ENERGY_PORT.get()),
+                new ItemStack(ModBlocks.ITEM_PORT.get())), VanillaTypes.ITEM_STACK,
+                Component.translatable("info.stellarharvest.port"));
         registration.addIngredientInfo(new ItemStack(ModBlocks.ORBITAL_RECEIVER.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("info.stellarharvest.receiver"));
         registration.addIngredientInfo(new ItemStack(ModBlocks.FLEET_TERMINAL.get()), VanillaTypes.ITEM_STACK,

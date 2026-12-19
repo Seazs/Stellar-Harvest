@@ -9,6 +9,7 @@ import com.stellarharvest.orbit.OrbitalBuffer;
 import com.stellarharvest.orbit.OrbitalData;
 import com.stellarharvest.registry.ModBlockEntities;
 import com.stellarharvest.registry.ModRegistries;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -43,6 +45,8 @@ public class OrbitalReceiverBlockEntity extends OwnedBlockEntity {
     private int timer;
     private boolean active;
     private Map<ResourceLocation, Double> lastRates = Map.of();
+    /** Lowest resource tier of the fleet's production this receiver cannot take in (0: none). */
+    private int blockedTier;
     /** Owner's fleet while this receiver is the active one, refreshed every cycle (cheap lookups for pipes/AE2). */
     @Nullable
     private Fleet cachedFleet;
@@ -51,8 +55,40 @@ public class OrbitalReceiverBlockEntity extends OwnedBlockEntity {
     private CompoundTag legacyBuffer;
 
     public OrbitalReceiverBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.ORBITAL_RECEIVER.get(), pos, state);
+        this(ModBlockEntities.ORBITAL_RECEIVER.get(), pos, state);
     }
+
+    protected OrbitalReceiverBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    /** False while the machine cannot receive (incomplete capture dish, no sky). */
+    public boolean canOperate() {
+        return true;
+    }
+
+    /** Highest resource tier this receiver takes in; the fleet's higher-tier production is not received (lost). */
+    protected int maxResourceTier() {
+        return ServerConfig.get(ServerConfig.RECEIVER_MAX_TIER);
+    }
+
+    /** Lowest tier of the fleet's production this receiver turns away, 0 if it takes everything. */
+    public int blockedTier() {
+        return blockedTier;
+    }
+
+    /** Multiplier on the FE needed per item received. */
+    protected double energyMultiplier() {
+        return 1.0;
+    }
+
+    /** Blocks whose neighbours receive the exported items. */
+    protected List<BlockPos> exportOrigins() {
+        return List.of(worldPosition);
+    }
+
+    /** Called each cycle after {@code received} items came down. */
+    protected void onReceived(ServerLevel level, long received) {}
 
     public MachineEnergyStorage energy() {
         return energy;
@@ -104,25 +140,46 @@ public class OrbitalReceiverBlockEntity extends OwnedBlockEntity {
             markOrbitDirty();
         }
 
-        Fleet fleet = activeFleet();
+        Fleet fleet = canOperate() ? activeFleet() : null;
         cachedFleet = fleet;
         active = fleet != null;
         if (fleet != null) {
             fleet.trimToCapacity();
             fleet.buffer().compact();
             Registry<Asteroid> registry = level.registryAccess().registryOrThrow(ModRegistries.ASTEROID);
-            lastRates = FleetMath.rates(fleet, registry);
-            produce(registry, fleet.buffer());
+            lastRates = withinTier(FleetMath.rates(fleet, registry), registry);
+            long received = produce(registry, fleet.buffer());
+            if (received > 0) onReceived(level, received);
             exportToNeighbors(level, fleet.buffer());
             markOrbitDirty();
         } else {
             lastRates = Map.of();
+            blockedTier = 0;
         }
         setActiveState(active && lastRates.values().stream().anyMatch(rate -> rate > 0));
         setChanged();
     }
 
-    private void produce(Registry<Asteroid> registry, OrbitalBuffer buffer) {
+    /** Keeps the rates of the tiers this receiver takes in, and notes the lowest tier it turns away. */
+    private Map<ResourceLocation, Double> withinTier(Map<ResourceLocation, Double> rates, Registry<Asteroid> registry) {
+        int max = maxResourceTier();
+        Map<ResourceLocation, Double> kept = new HashMap<>();
+        int blocked = 0;
+        for (Map.Entry<ResourceLocation, Double> entry : rates.entrySet()) {
+            Asteroid asteroid = registry.get(entry.getKey());
+            int tier = asteroid == null ? 1 : asteroid.tier();
+            if (tier <= max) {
+                kept.put(entry.getKey(), entry.getValue());
+            } else if (entry.getValue() > 0 && (blocked == 0 || tier < blocked)) {
+                blocked = tier;
+            }
+        }
+        blockedTier = blocked;
+        return kept;
+    }
+
+    private long produce(Registry<Asteroid> registry, OrbitalBuffer buffer) {
+        long received = 0;
         double seconds = CYCLE_TICKS / 20.0;
         long maxPending = ServerConfig.get(ServerConfig.RECEIVER_MAX_PENDING);
         long maxBuffer = ServerConfig.get(ServerConfig.RECEIVER_MAX_BUFFER);
@@ -137,9 +194,10 @@ public class OrbitalReceiverBlockEntity extends OwnedBlockEntity {
             if (whole <= 0) continue;
             Asteroid asteroid = registry.get(entry.getKey());
             Optional<Item> item = asteroid == null ? Optional.empty() : AsteroidResolver.resolve(asteroid.output());
-            if (item.isEmpty()) continue;
+            // items left waiting by a capture dish stay in orbit until one takes them in again
+            if (item.isEmpty() || asteroid.tier() > maxResourceTier()) continue;
 
-            long perItem = FleetMath.energyPerItem(asteroid.tier());
+            long perItem = (long) Math.ceil(FleetMath.energyPerItem(asteroid.tier()) * energyMultiplier());
             long affordable = perItem <= 0 ? Long.MAX_VALUE : energy.getEnergyStored() / perItem;
             long room = maxBuffer - buffer.count(item.get());
             long amount = Math.min(whole, Math.min(affordable, room));
@@ -148,14 +206,18 @@ public class OrbitalReceiverBlockEntity extends OwnedBlockEntity {
             energy.consume(amount * perItem);
             buffer.add(item.get(), amount);
             entry.setValue(entry.getValue() - amount);
+            received += amount;
         }
+        return received;
     }
 
     private void exportToNeighbors(ServerLevel level, OrbitalBuffer buffer) {
         int budget = ServerConfig.get(ServerConfig.RECEIVER_EXPORT_STACKS);
         if (budget <= 0 || buffer.items().isEmpty()) return;
-        for (Direction dir : Direction.values()) {
-            IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, worldPosition.relative(dir), dir.getOpposite());
+        for (BlockPos origin : exportOrigins()) for (Direction dir : Direction.values()) {
+            BlockPos to = origin.relative(dir);
+            if (level.getBlockEntity(to) instanceof PortBlockEntity) continue;
+            IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, to, dir.getOpposite());
             if (target == null || target == output) continue;
             for (Item item : buffer.items()) {
                 while (budget > 0) {

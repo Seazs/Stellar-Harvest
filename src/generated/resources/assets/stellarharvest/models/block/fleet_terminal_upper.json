@@ -1,0 +1,88 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "east": {
+          "texture": "#side_upper"
+        },
+        "north": {
+          "texture": "#screen"
+        },
+        "south": {
+          "texture": "#back_upper"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side_upper",
+          "uv": [
+            10.0,
+            0.0,
+            0.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        1,
+        0,
+        6
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "east": {
+          "texture": "#side_upper"
+        },
+        "north": {
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          },
+          "texture": "#screen"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side_upper",
+          "uv": [
+            11.0,
+            1.0,
+            10.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        1,
+        0,
+        5
+      ],
+      "to": [
+        15,
+        15,
+        6
+      ]
+    }
+  ],
+  "textures": {
+    "back": "stellarharvest:block/fleet_terminal_back",
+    "back_upper": "stellarharvest:block/fleet_terminal_back_upper",
+    "bottom": "stellarharvest:block/machine_bottom",
+    "front": "stellarharvest:block/fleet_terminal_front",
+    "keyboard": "stellarharvest:block/fleet_terminal_keyboard",
+    "particle": "stellarharvest:block/fleet_terminal_back",
+    "screen": "stellarharvest:block/fleet_terminal_screen",
+    "side": "stellarharvest:block/fleet_terminal_side",
+    "side_upper": "stellarharvest:block/fleet_terminal_side_upper",
+    "top": "stellarharvest:block/fleet_terminal_top"
+  }
+}

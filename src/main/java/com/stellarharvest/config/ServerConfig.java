@@ -12,6 +12,7 @@ public final class ServerConfig {
     public static final ModConfigSpec.LongValue LAUNCH_BASE_COST;
     public static final ModConfigSpec.DoubleValue LAUNCH_COST_MULTIPLIER;
     public static final ModConfigSpec.IntValue LAUNCHER_CAPACITY;
+    public static final ModConfigSpec.IntValue SINGLE_LAUNCHER_MAX_TIER;
 
     public static final ModConfigSpec.IntValue RECEIVER_CAPACITY;
     public static final ModConfigSpec.IntValue RECEIVER_MAX_INPUT;
@@ -20,6 +21,8 @@ public final class ServerConfig {
     public static final ModConfigSpec.LongValue RECEIVER_MAX_BUFFER;
     public static final ModConfigSpec.LongValue RECEIVER_MAX_PENDING;
     public static final ModConfigSpec.IntValue RECEIVER_EXPORT_STACKS;
+    public static final ModConfigSpec.DoubleValue DISH_ENERGY_MULTIPLIER;
+    public static final ModConfigSpec.IntValue RECEIVER_MAX_TIER;
 
     public static final ModConfigSpec.DoubleValue BASE_RATE;
     public static final ModConfigSpec.DoubleValue FLEET_EXPONENT;
@@ -31,6 +34,7 @@ public final class ServerConfig {
     public static final ModConfigSpec.DoubleValue SCAN_TIME_SECONDS;
     public static final ModConfigSpec.DoubleValue SCAN_TIME_MULTIPLIER;
     public static final ModConfigSpec.BooleanValue BROADCAST_LEGENDARY;
+    public static final ModConfigSpec.IntValue MAX_RELAYS;
     public static final Map<AsteroidClass, ModConfigSpec.DoubleValue> CLASS_WEIGHT = new EnumMap<>(AsteroidClass.class);
     public static final Map<AsteroidClass, ModConfigSpec.IntValue> CLASS_CAPACITY = new EnumMap<>(AsteroidClass.class);
     public static final Map<AsteroidClass, ModConfigSpec.DoubleValue> CLASS_RICHNESS = new EnumMap<>(AsteroidClass.class);
@@ -46,22 +50,29 @@ public final class ServerConfig {
         LAUNCHER_CAPACITY = b.comment("Energy buffer (FE), also used by the targeting array. No input limit per tick:",
                         "the faster it is fed, the faster drones launch.")
                 .defineInRange("energyBuffer", 50_000_000, 1, Integer.MAX_VALUE);
+        SINGLE_LAUNCHER_MAX_TIER = b.comment("Highest drone tier the single-block Orbital Launcher can launch.",
+                        "Higher tiers need a launch pad with a service tower.")
+                .defineInRange("singleBlockMaxTier", 2, 1, 6);
         b.pop();
 
         b.comment("Orbital receiver").push("receiver");
         RECEIVER_CAPACITY = b.defineInRange("energyCapacity", 10_000_000, 1, Integer.MAX_VALUE);
         RECEIVER_MAX_INPUT = b.comment("Max FE accepted per tick.")
                 .defineInRange("maxEnergyInput", 1_000_000, 1, Integer.MAX_VALUE);
-        RECEIVER_ENERGY_PER_ITEM = b.comment("FE consumed per tier 1 item received.")
-                .defineInRange("energyPerItem", 50, 0, Integer.MAX_VALUE);
+        RECEIVER_ENERGY_PER_ITEM = b.comment("FE consumed per tier 1 item received (single-block receiver).")
+                .defineInRange("itemEnergyCost", 200, 0, Integer.MAX_VALUE);
         RECEIVER_ENERGY_TIER_MULTIPLIER = b.comment("Energy per item multiplier per resource tier above 1.")
-                .defineInRange("energyPerItemTierMultiplier", 2.0, 1.0, 100.0);
+                .defineInRange("itemEnergyTierMultiplier", 2.5, 1.0, 100.0);
+        RECEIVER_MAX_TIER = b.comment("Highest resource tier the single-block receiver can take in; higher tiers need a capture dish.")
+                .defineInRange("singleBlockMaxTier", 2, 1, 100);
         RECEIVER_MAX_BUFFER = b.comment("Max items stored per resource in the receiver's virtual buffer.")
                 .defineInRange("maxBufferPerResource", 10_000_000L, 1L, Long.MAX_VALUE);
         RECEIVER_MAX_PENDING = b.comment("Max items waiting for energy per resource; production beyond this is lost.")
                 .defineInRange("maxPendingPerResource", 100_000L, 1L, Long.MAX_VALUE);
         RECEIVER_EXPORT_STACKS = b.comment("Max stacks pushed into adjacent inventories per second.")
                 .defineInRange("exportStacksPerSecond", 64, 0, 100_000);
+        DISH_ENERGY_MULTIPLIER = b.comment("FE per item multiplier of the capture dish (multiblock receiver).")
+                .defineInRange("captureDishEnergyMultiplier", 0.5, 0.0, 10.0);
         b.pop();
 
         b.comment("Mining rates. rate(items/s) = baseRate * power^fleetExponent / resourceTierSlowdown^(resourceTier-1)",
@@ -92,6 +103,8 @@ public final class ServerConfig {
                 .defineInRange("scanTimeMultiplier", 1.5, 1.0, 100.0);
         BROADCAST_LEGENDARY = b.comment("Announce Legendary asteroids to every player on the server.")
                 .define("broadcastLegendary", true);
+        MAX_RELAYS = b.comment("Targeting relays counted by an array: each one, on its slot around the array, adds a scan channel to the base 1.")
+                .defineInRange("maxRelaySlots", 5, 0, 5);
         b.comment("Asteroid classes: weight = relative chance, capacity = drones it holds,",
                 "richness = multiplier on the power of the drones mining it.").push("classes");
         defineClass(b, AsteroidClass.FRAGMENT, 30.0, 32, 0.5);

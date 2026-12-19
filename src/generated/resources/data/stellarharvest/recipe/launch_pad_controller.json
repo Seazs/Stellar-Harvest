@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "stellarharvest:targeting_core"
+    },
+    "L": {
+      "item": "stellarharvest:orbital_launcher"
+    },
+    "P": {
+      "item": "stellarharvest:launch_plate"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "T": {
+      "item": "stellarharvest:thruster"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "TLT",
+    "PRP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:launch_pad_controller"
+  }
+}

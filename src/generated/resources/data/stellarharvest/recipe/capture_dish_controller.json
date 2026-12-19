@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "stellarharvest:machine_casing"
+    },
+    "P": {
+      "item": "stellarharvest:dish_panel"
+    },
+    "R": {
+      "item": "stellarharvest:orbital_receiver"
+    }
+  },
+  "pattern": [
+    "CPC",
+    "PRP",
+    "CPC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:capture_dish_controller"
+  }
+}

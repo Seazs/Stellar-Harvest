@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "stellarharvest:block/machine_bottom",
+    "front": "stellarharvest:block/launch_pad_controller_front_on",
+    "side": "stellarharvest:block/machine_casing",
+    "top": "stellarharvest:block/launch_plate"
+  }
+}

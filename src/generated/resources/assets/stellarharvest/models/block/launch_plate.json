@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "stellarharvest:block/machine_bottom",
+    "side": "stellarharvest:block/machine_casing",
+    "top": "stellarharvest:block/launch_plate"
+  }
+}

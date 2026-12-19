@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "stellarharvest:machine_casing"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "pattern": [
+    "HCH"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:item_port"
+  }
+}

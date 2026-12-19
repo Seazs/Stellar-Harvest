@@ -61,6 +61,10 @@ YELLOW = hexc("#ffd23f")
 import block_textures  # noqa: E402
 
 block_textures.write_assets(BLOCK)
+# Multiblock parts (launch pad, service tower, capture dish, targeting relay), see multiblock_textures.py.
+import multiblock_textures  # noqa: E402
+
+multiblock_textures.write_assets(BLOCK)
 
 
 # --- items ------------------------------------------------------------------

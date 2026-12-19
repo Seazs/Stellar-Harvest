@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "stellarharvest:block/targeting_relay",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "stellarharvest:block/targeting_relay"
+    },
+    "facing=south": {
+      "model": "stellarharvest:block/targeting_relay",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stellarharvest:block/targeting_relay",
+      "y": 270
+    }
+  }
+}

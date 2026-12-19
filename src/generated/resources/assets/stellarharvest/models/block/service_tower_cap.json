@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "stellarharvest:block/service_tower_cap_top",
+    "side": "stellarharvest:block/service_tower_cap_side"
+  }
+}

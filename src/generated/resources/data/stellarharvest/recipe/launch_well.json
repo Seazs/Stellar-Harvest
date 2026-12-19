@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "stellarharvest:targeting_core"
+    },
+    "P": {
+      "item": "stellarharvest:launch_plate"
+    },
+    "T": {
+      "item": "stellarharvest:thruster"
+    }
+  },
+  "pattern": [
+    "PTP",
+    "TCT",
+    "PTP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "stellarharvest:launch_well"
+  }
+}

@@ -1,33 +1,63 @@
 {
   "variants": {
-    "active=false,facing=east": {
-      "model": "stellarharvest:block/fleet_terminal",
+    "active=false,facing=east,half=lower": {
+      "model": "stellarharvest:block/fleet_terminal_lower",
       "y": 90
     },
-    "active=false,facing=north": {
-      "model": "stellarharvest:block/fleet_terminal"
+    "active=false,facing=east,half=upper": {
+      "model": "stellarharvest:block/fleet_terminal_upper",
+      "y": 90
     },
-    "active=false,facing=south": {
-      "model": "stellarharvest:block/fleet_terminal",
+    "active=false,facing=north,half=lower": {
+      "model": "stellarharvest:block/fleet_terminal_lower"
+    },
+    "active=false,facing=north,half=upper": {
+      "model": "stellarharvest:block/fleet_terminal_upper"
+    },
+    "active=false,facing=south,half=lower": {
+      "model": "stellarharvest:block/fleet_terminal_lower",
       "y": 180
     },
-    "active=false,facing=west": {
-      "model": "stellarharvest:block/fleet_terminal",
+    "active=false,facing=south,half=upper": {
+      "model": "stellarharvest:block/fleet_terminal_upper",
+      "y": 180
+    },
+    "active=false,facing=west,half=lower": {
+      "model": "stellarharvest:block/fleet_terminal_lower",
       "y": 270
     },
-    "active=true,facing=east": {
-      "model": "stellarharvest:block/fleet_terminal",
+    "active=false,facing=west,half=upper": {
+      "model": "stellarharvest:block/fleet_terminal_upper",
+      "y": 270
+    },
+    "active=true,facing=east,half=lower": {
+      "model": "stellarharvest:block/fleet_terminal_lower",
       "y": 90
     },
-    "active=true,facing=north": {
-      "model": "stellarharvest:block/fleet_terminal"
+    "active=true,facing=east,half=upper": {
+      "model": "stellarharvest:block/fleet_terminal_upper",
+      "y": 90
     },
-    "active=true,facing=south": {
-      "model": "stellarharvest:block/fleet_terminal",
+    "active=true,facing=north,half=lower": {
+      "model": "stellarharvest:block/fleet_terminal_lower"
+    },
+    "active=true,facing=north,half=upper": {
+      "model": "stellarharvest:block/fleet_terminal_upper"
+    },
+    "active=true,facing=south,half=lower": {
+      "model": "stellarharvest:block/fleet_terminal_lower",
       "y": 180
     },
-    "active=true,facing=west": {
-      "model": "stellarharvest:block/fleet_terminal",
+    "active=true,facing=south,half=upper": {
+      "model": "stellarharvest:block/fleet_terminal_upper",
+      "y": 180
+    },
+    "active=true,facing=west,half=lower": {
+      "model": "stellarharvest:block/fleet_terminal_lower",
+      "y": 270
+    },
+    "active=true,facing=west,half=upper": {
+      "model": "stellarharvest:block/fleet_terminal_upper",
       "y": 270
     }
   }

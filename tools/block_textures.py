@@ -143,33 +143,53 @@ def launcher_front(on):
 
 # ------------------------------------------------------------------ targeting array
 def array_front(on):
-    """Rack of three beacon cells, like a drive bay."""
+    """Holographic table front (the model uses rows 4-15): small scope screen and status LEDs."""
     t = casing(); screws(t)
+    for x in range(16):
+        t.set(x, 4, P["frame"]); t.set(x, 5, P["hi"])
+    for x in range(16):
+        for y in range(0, 4):
+            t.set(x, y, P["base"])
     acc = ACCENT["array"]
-    for i, x in enumerate((3, 7, 11)):
-        t.recess(x, 3, x + 1, 12, P["recess2"])
-        t.rect(x, 4, x + 1, 9, P["metal2"])
-        t.rect(x, 5, x + 1, 7, mix(acc, 0.9) if on else P["recess"])
-        t.set(x, 11, acc if on else mix(acc, 0.3))
-        t.set(x + 1, 11, P["recess"])
+    t.recess(3, 7, 12, 11)
+    wave = (10, 9, 8, 8, 9, 10, 10, 9, 8, 9)
+    for i, y in enumerate(wave):
+        t.set(3 + i, y, acc if on else mix(acc, 0.35))
+    for i, x in enumerate((4, 6, 8)):
+        t.set(x, 13, (acc if on else mix(acc, 0.3)) if i < 2 else rgb("#5be37a") if on else P["dark"])
+    return t
+
+
+def array_side():
+    """Side of the 12-high table: frame on row 4, vent strip."""
+    t = casing(); screws(t)
+    for x in range(16):
+        for y in range(0, 4):
+            t.set(x, y, P["base"])
+        t.set(x, 4, P["frame"]); t.set(x, 5, P["hi"])
+    t.recess(3, 8, 12, 10)
+    for x in range(4, 12, 2):
+        t.rect(x, 8, x, 10, P["recess2"])
+    t.set(3, 13, ACCENT["array"]); t.set(4, 13, mix(ACCENT["array"], 0.6))
     return t
 
 
 def array_top(on):
+    """Hologram projector: dark lens in a recess, ringed by cyan emitters."""
     t = casing()
-    t.recess(3, 3, 12, 12)
-    red = rgb("#ff4d5e")
-    dim = mix(red, 0.45)
-    for i in range(3, 13):
-        t.set(i, 7, P["recess2"]); t.set(i, 8, P["recess2"])
-        t.set(7, i, P["recess2"]); t.set(8, i, P["recess2"])
-    ring = red if on else dim
-    for y in range(3, 13):
-        for x in range(3, 13):
+    t.recess(2, 2, 13, 13)
+    acc = ACCENT["array"]
+    for y in range(2, 14):
+        for x in range(2, 14):
             d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
-            if 3.6 < d < 4.6:
-                t.set(x, y, ring)
-    t.rect(7, 7, 8, 8, red if on else dim)
+            if 4.2 < d < 5.3:
+                t.set(x, y, acc if on else mix(acc, 0.4))
+            elif d < 1.6:
+                t.set(x, y, rgb("#bff4ff") if on else mix(acc, 0.5))
+            elif d < 2.6:
+                t.set(x, y, P["metal"])
+    for x, y in ((7, 2), (13, 7), (8, 13), (2, 8)):
+        t.set(x, y, acc if on else mix(acc, 0.5))
     return t
 
 
@@ -209,31 +229,126 @@ def receiver_front(on):
     return t
 
 
-# ------------------------------------------------------------------ terminal
+# ------------------------------------------------------------------ terminal (standing console, 1x2)
+# Every texture is drawn at the pixels its model faces use (auto UVs: north u = 16-x, east/west u = 16-z with
+# the west face mirrored, up u = x / v = z, south u = x; v = 16-y on the sides), so no frame is cut in half.
+# Lower half: pedestal x1-15 y0-13 z2-16, desk x1-15 y13-16 z0-16. Upper half: panel x1-15 y0-16 z6-16,
+# screen bezel x1-15 y0-15 z5-6.
+def panel(t, u0, v0, u1, v1):
+    """A casing panel exactly covering u0..u1, v0..v1 (inclusive): light top/left, dark bottom/right edges."""
+    t.rect(u0, v0, u1, v1, P["base"])
+    for u in range(u0, u1 + 1):
+        t.set(u, v0, P["hi"]); t.set(u, v1, P["frame"])
+    for v in range(v0, v1 + 1):
+        t.set(u0, v, P["hi"]); t.set(u1, v, P["frame"])
+
+
+def empty_tex():
+    t = Tex()
+    t.rect(0, 0, 15, 15, (0, 0, 0, 0))
+    return t
+
+
 def terminal_front():
-    t = casing(); screws(t)
+    """North face of the lower half: desk lip (v0-2) and pedestal front (v3-15) with vents and the status strip."""
+    t = empty_tex()
     acc = ACCENT["terminal"]
-    t.recess(3, 3, 12, 10)
-    for i, y in enumerate((4, 6, 8)):
-        t.rect(4, y, 5, y, mix(rgb("#4fd8ff"), 0.9))
-        t.rect(7, y, 7 + (4, 2, 3)[i], y, acc)
-    t.rect(5, 12, 10, 12, P["shade"])
-    t.set(12, 12, rgb("#5be37a"))
+    panel(t, 1, 0, 14, 2)
+    panel(t, 1, 3, 14, 15)
+    for v in (5, 7, 9):
+        t.rect(4, v, 11, v, P["recess2"])
+    t.rect(3, 11, 12, 11, acc)
+    t.set(3, 11, rgb("#5be37a"))
+    t.rect(2, 14, 13, 14, P["dark"])
+    return t
+
+
+def terminal_side():
+    """East/west faces of the lower half: desk lip (u0-15, v0-2) over the pedestal side (u0-13, v3-15)."""
+    t = empty_tex()
+    panel(t, 0, 0, 15, 2)
+    panel(t, 0, 3, 13, 15)
+    for v in (6, 8, 10):
+        t.rect(5, v, 10, v, P["recess2"])
+    t.rect(3, 13, 12, 13, ACCENT["terminal"])
+    return t
+
+
+def terminal_side_upper():
+    """East/west faces of the upper half: screen panel (u0-9) and the screen bezel edge (u10, v1-15)."""
+    t = empty_tex()
+    panel(t, 0, 0, 9, 15)
+    for v in (4, 6, 8):
+        t.rect(4, v, 7, v, P["recess2"])
+    t.rect(3, 12, 8, 12, ACCENT["terminal"])
+    t.rect(10, 1, 10, 15, P["dark"])
+    return t
+
+
+def terminal_keyboard():
+    """Top of the desk: keyboard on the free front strip (v0-4), plain casing under the screen panel."""
+    t = empty_tex()
+    acc = ACCENT["terminal"]
+    panel(t, 1, 0, 14, 15)
+    t.rect(2, 1, 13, 4, P["recess2"])
+    for gy, v in enumerate((1, 3)):
+        for gx, u in enumerate(range(3, 13, 2)):
+            c = P["metal2"]
+            if (gx, gy) == (0, 0):
+                c = acc
+            elif (gx, gy) == (4, 0):
+                c = rgb("#5be37a")
+            t.set(u, v, c)
+    t.rect(5, 4, 10, 4, P["metal2"])
+    return t
+
+
+def terminal_screen():
+    """North face of the upper half: bezel (u1-14, v1-15) around dark glass u2-12, v2-12 (the live display)."""
+    t = empty_tex()
+    panel(t, 1, 0, 14, 15)
+    t.rect(2, 2, 12, 12, rgb("#0d1622"))
+    for u in range(2, 13):
+        t.set(u, 2, rgb("#08101a"))
+    t.rect(13, 2, 13, 12, P["shade"])
+    t.rect(5, 14, 10, 14, ACCENT["terminal"])
+    return t
+
+
+def terminal_back():
+    """South face of the lower half (pedestal and desk share the plane z = 16)."""
+    t = empty_tex()
+    panel(t, 1, 0, 14, 15)
+    for v in (4, 6, 8, 10):
+        t.rect(4, v, 11, v, P["recess2"])
+    for u, v in ((3, 2), (12, 2), (3, 13), (12, 13)):
+        t.set(u, v, P["dark"])
+    return t
+
+
+def terminal_back_upper():
+    t = empty_tex()
+    panel(t, 1, 0, 14, 15)
+    for v in (4, 6, 8):
+        t.rect(4, v, 11, v, P["recess2"])
+    t.rect(2, 12, 13, 12, ACCENT["terminal"])
     return t
 
 
 def terminal_top():
-    t = casing(); screws(t)
-    t.recess(4, 4, 11, 11, P["recess2"])
-    t.rect(6, 6, 9, 9, mix(ACCENT["terminal"], 0.5))
+    """Top of the upper half: bezel strip (v5) and screen panel top (v6-15)."""
+    t = empty_tex()
+    panel(t, 1, 5, 14, 15)
+    t.rect(4, 10, 11, 11, P["shade"])
     return t
 
 
 def textures():
     """name -> 16x16 image, as written to textures/block/."""
     out = {"machine_bottom": bottom()}
-    for name in ("launcher", "array", "receiver", "terminal"):
+    for name in ("launcher", "receiver"):
         out[f"{name}_side"] = side(ACCENT[name])
+    out["array_side"] = array_side()
     for on in (False, True):
         s = "_on" if on else ""
         out["orbital_launcher_top" + s] = launcher_top(on)
@@ -243,7 +358,13 @@ def textures():
         out["orbital_receiver_top" + s] = receiver_top(on)
         out["orbital_receiver_front" + s] = receiver_front(on)
     out["fleet_terminal_front"] = terminal_front()
+    out["fleet_terminal_side"] = terminal_side()
+    out["fleet_terminal_side_upper"] = terminal_side_upper()
     out["fleet_terminal_top"] = terminal_top()
+    out["fleet_terminal_keyboard"] = terminal_keyboard()
+    out["fleet_terminal_screen"] = terminal_screen()
+    out["fleet_terminal_back"] = terminal_back()
+    out["fleet_terminal_back_upper"] = terminal_back_upper()
     renamed = {}
     for k, v in out.items():
         k = {"launcher_side": "orbital_launcher_side", "array_side": "targeting_array_side",

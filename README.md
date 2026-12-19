@@ -27,9 +27,12 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
   modded metals and gems, mob drops, MA essences, and Allthemodium, Vibranium and Unobtainium.
 - **6 drone tiers**, from Iron to Unobtainium. Each tier is 4× stronger than the last. Any drone can mine any
   asteroid, but drones below the asteroid's tier are heavily penalized.
-- **Asteroid scanning**: the Targeting Array scans up to 3 beacons at once on a telescope screen. Each beacon
+- **Asteroid scanning**: the Targeting Array scans up to 6 beacons at once (with relays) on a telescope screen. Each beacon
   finds one asteroid of a random class, from a small Fragment (32 drones, ×0.5) to a Legendary find (192 drones,
   ×10). Grow your asteroids and your drones together.
+- **Multiblocks**: a **launch pad** whose service tower (copper to unobtainium) unlocks drone tiers 3 to 6,
+  a **capture dish** that receives at half the energy cost, and **relays** that take the Targeting Array from 1 to
+  6 scan channels.
 - **One receiver for your whole fleet**: production lands in one block, ready for pipes, AE2 or Refined
   Storage. The buffer is kept in orbit, so breaking the receiver loses nothing.
 - **Fleet terminal**: assign drones to asteroids per tier, auto-balance them, and see live throughput. Search,
@@ -39,6 +42,7 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
 - **Fully automatable**: the launcher, array and receiver take FE and items from any side (pipes, AE2, RS).
 - **Packmaker friendly**: asteroids are a datapack registry, recipes are plain JSON (KubeJS-ready) and every
   balance value is in the server config.
+- **In-game guide** (with GuideME): book + Targeting Core, with 3D views of every multiblock.
 - **JEI & Jade integration**: info pages for every block, drone and beacon, and tooltips showing launch progress,
   receiver state and production.
 
@@ -49,10 +53,10 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
 
    | Block | Role |
    |---|---|
-   | **Targeting Array** | Scans targeting beacons (3 at a time). Each beacon finds one asteroid of a random class; the first one unlocks the resource. |
-   | **Orbital Launcher** | Launches mining drones into your orbital fleet. |
+   | **Targeting Array** | Scans targeting beacons (1 at a time, up to 6 with relays). Each beacon finds one asteroid of a random class; the first one unlocks the resource. |
+   | **Orbital Launcher** | Launches mining drones (tiers 1-2) into your orbital fleet. Tiers 3-6 need a launch pad. |
    | **Orbital Receiver** | Receives everything your fleet mines and pushes it into adjacent inventories. Uses FE per item. |
-   | **Fleet Terminal** | Opens the fleet overview to assign drones to asteroids. |
+   | **Fleet Terminal** | A standing console (2 blocks tall) whose screen shows your fleet's rate live; opens the fleet overview to assign drones to asteroids. |
 
 3. **Craft a targeting beacon** for the resource you want: 4 storage blocks of that resource, 4 tier
    materials and a Targeting Core. Feed the beacon and FE to the Targeting Array.
@@ -62,19 +66,33 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
    right-click for all or none), or press **Auto**.
 6. **Power the receiver** and pipe its output wherever you want.
 
+Then grow into the multiblocks (see the in-game guide or JEI's info pages):
+
+- **Launch pad**: a 5×5 pad around a Launch Well, with a Launch Pad Controller in the middle of one edge and
+  Energy / Item Ports on the edge. A service tower on a corner (one material, topped by a cap) sets the max
+  drone tier: copper T2 (3 floors), steel T3 (4), allthemodium T4 (5), vibranium T5 (6), unobtainium T6 (7).
+- **Capture dish**: a 3×3×2 base of Machine Casing with the controller and ports, a stepped 5×5 dish, two masts
+  and a focus under the open sky. Half the FE per item of the Orbital Receiver. Once formed, it turns into a
+  tilted radio-telescope dish.
+- **Targeting relays**: the Targeting Array has 1 scan channel; each relay on one of its 5 slots (a horseshoe two
+  blocks around it, open at the front, under the sky) adds one, up to 6.
+
 Your fleet is tied to you, not to a block: you can move, break or rebuild any machine without losing
 progress. Only one receiver is active per player: the last one you placed, or the one you sneak-use.
 
 ## Progression
 
-| Tier | Drone material | Example resources | Launch / install cost | Receiver cost per item |
+| Tier | Drone material | Example resources | Launch / install cost | Capture dish cost per item |
 |---|---|---|---|---|
-| 1 (Inferium) | Iron | stone, dirt, wood, ice, deepslate, inferium, elemental essences | 50 k FE | 50 FE |
-| 2 (Prudentium) | Gold | coal, aluminum, amethyst, slime, netherrack, animals, nature, dye | 200 k FE | 100 FE |
-| 3 (Tertium) | Diamond | iron, copper, tin, lead, silver, redstone, certus quartz, prosperity, zombie | 800 k FE | 200 FE |
-| 4 (Imperium) | Netherite | gold, lapis, osmium, nickel, steel, fluorite, blaze, enderman, experience | 3.2 M FE | 400 FE |
-| 5 (Supremium) | Allthemodium | diamond, emerald, netherite, platinum, iridium, wither skeleton | 12.8 M FE | 800 FE |
-| 6 (Insanium + ATM) | Unobtainium + Nether Star | nether star, dragon egg, neutronium, allthemodium, vibranium, unobtainium | 51.2 M FE | 1.6 k FE |
+| 1 (Inferium) | Iron | stone, dirt, wood, ice, deepslate, inferium, elemental essences | 50 k FE | 100 FE |
+| 2 (Prudentium) | Gold | coal, aluminum, amethyst, slime, netherrack, animals, nature, dye | 200 k FE | 250 FE |
+| 3 (Tertium) | Diamond | iron, copper, tin, lead, silver, redstone, certus quartz, prosperity, zombie | 800 k FE | 625 FE |
+| 4 (Imperium) | Netherite | gold, lapis, osmium, nickel, steel, fluorite, blaze, enderman, experience | 3.2 M FE | 1.6 k FE |
+| 5 (Supremium) | Allthemodium | diamond, emerald, netherite, platinum, iridium, wither skeleton | 12.8 M FE | 3.9 k FE |
+| 6 (Insanium + ATM) | Unobtainium + Nether Star | nether star, dragon egg, neutronium, allthemodium, vibranium, unobtainium | 51.2 M FE | 9.8 k FE |
+
+The single-block Orbital Receiver pays twice that and only takes in tier 1 and 2 resources; tier 3 and above
+(iron included) need the capture dish.
 
 Resource tiers follow Mystical Agriculture exactly (see
 [docs/reference/mystical_agriculture_tiers.md](docs/reference/mystical_agriculture_tiers.md)); Agradditions'
@@ -134,11 +152,16 @@ its FE cost as it goes.
 | `mining.resourceTierSlowdown` | `2.5` | Speed divisor per resource tier |
 | `scanning.scanTimeSeconds` | `8.0` | Scan time of a tier 1 beacon (× `scanTimeMultiplier` 1.5 per tier) |
 | `scanning.classes.<class>` | see above | Weight, drone capacity and richness of each asteroid class |
+| `scanning.maxRelaySlots` | `5` | Relays that each add a scan channel to a Targeting Array (base: 1 channel) |
+| `launcher.singleBlockMaxTier` | `2` | Highest drone tier the single-block Orbital Launcher can launch |
+| `receiver.captureDishEnergyMultiplier` | `0.5` | Capture dish FE per item, relative to `receiver.itemEnergyCost` |
+| `receiver.singleBlockMaxTier` | `2` | Highest resource tier the single-block Orbital Receiver takes in |
 | `scanning.broadcastLegendary` | `true` | Announce Legendary asteroids to the whole server |
 | `launcher.baseLaunchCost` | `50000` | FE to launch a tier 1 drone or scan a tier 1 beacon |
 | `launcher.launchCostMultiplier` | `4.0` | Cost multiplier per tier |
 | `launcher.energyBuffer` | `50000000` | Energy buffer of the launcher and the targeting array. No input limit: the faster it is fed, the faster drones launch |
-| `receiver.energyPerItem` | `50` | FE per tier 1 item received |
+| `receiver.itemEnergyCost` | `200` | FE per tier 1 item received by the single-block receiver |
+| `receiver.itemEnergyTierMultiplier` | `2.5` | Receiver cost multiplier per resource tier |
 | `receiver.exportStacksPerSecond` | `64` | Stacks pushed into adjacent inventories per second |
 
 `config/stellarharvest-common.toml` has `preferredNamespaces`: when a tag contains several items, the first
@@ -172,6 +195,7 @@ you can replace them with a datapack or KubeJS.
 - **Energy**: any FE source (Powah, Flux Networks, Mekanism, …) through NeoForge's energy capability.
 - **Items**: hoppers, pipes, AE2 and Refined Storage through NeoForge's item handler capability.
 - **JEI**: recipes plus info pages for all content.
+- **GuideME** (optional): in-game guide; its recipe only exists when GuideME is installed (it is in ATM10).
 - **Jade**: owner, launch progress, receiver state, production and buffer.
 - Only tested with All The Mods 10 so far (NeoForge 21.1.265).
 
