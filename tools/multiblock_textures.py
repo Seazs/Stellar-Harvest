@@ -12,9 +12,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 from block_textures import ACCENT, P, Tex, casing, mix, rgb, screws  # noqa: E402
 
-# Service tower materials, tier 2..6 (copper, steel, allthemodium, vibranium, unobtainium).
-TOWER = {"copper": rgb("#d9824a"), "steel": rgb("#8fa3b8"), "allthemodium": rgb("#f5b52e"),
-         "vibranium": rgb("#38e0a0"), "unobtainium": rgb("#c06bff")}
+# Service tower materials, tier 2..6 (iron, diamond, netherite, allthemodium, unobtainium).
+TOWER = {"iron": rgb("#d8dde3"), "diamond": rgb("#4fe0d8"), "netherite": rgb("#6b5a5f"),
+         "allthemodium": rgb("#f5b52e"), "unobtainium": rgb("#c06bff")}
 YELLOW = rgb("#ffd23f")
 BLUE = rgb("#6aa8ff")
 
@@ -126,6 +126,26 @@ def dish_panel_side():
     return t
 
 
+def deluge_tank_side():
+    # white tank shell with vertical seams and the blue water band, like the drawn water tower
+    t = Tex()
+    white, seam = rgb("#eceff2"), rgb("#c9ced6")
+    t.rect(0, 0, 15, 15, white)
+    for x in (0, 5, 10, 15):
+        t.rect(x, 0, x, 15, seam)
+    t.rect(0, 6, 15, 8, BLUE)
+    t.rect(0, 0, 15, 0, P["frame"]); t.rect(0, 15, 15, 15, P["frame"])
+    return t
+
+
+def deluge_tank_top():
+    t = casing()
+    t.recess(3, 3, 12, 12, rgb("#2c5fa8"))
+    t.rect(5, 5, 10, 10, BLUE)
+    t.rect(7, 7, 8, 8, rgb("#d8ecff"))
+    return t
+
+
 def metal():
     t = Tex()
     t.rect(0, 0, 15, 15, P["metal"])
@@ -164,6 +184,8 @@ def textures():
         "launch_well_on": well(True),
         "launch_pad_controller_front": controller(ACCENT["launcher"], False),
         "launch_pad_controller_front_on": controller(ACCENT["launcher"], True),
+        "targeting_station_front": controller(ACCENT["array"], False),
+        "targeting_station_front_on": controller(ACCENT["array"], True),
         "capture_dish_controller_front": controller(ACCENT["receiver"], False),
         "capture_dish_controller_front_on": controller(ACCENT["receiver"], True),
         "energy_port": port("energy"),
@@ -171,6 +193,8 @@ def textures():
         "machine_casing": machine_casing(),
         "service_tower_cap_top": tower_cap_top(),
         "service_tower_cap_side": tower_cap_side(),
+        "deluge_tank_side": deluge_tank_side(),
+        "deluge_tank_top": deluge_tank_top(),
         "dish_panel": dish_panel(),
         "dish_panel_side": dish_panel_side(),
         "dish_mast": metal(),

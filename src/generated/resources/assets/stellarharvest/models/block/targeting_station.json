@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "stellarharvest:block/machine_bottom",
+    "front": "stellarharvest:block/targeting_station_front",
+    "side": "stellarharvest:block/machine_casing",
+    "top": "stellarharvest:block/machine_casing"
+  }
+}

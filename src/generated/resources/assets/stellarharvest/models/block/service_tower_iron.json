@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "stellarharvest:block/service_tower_steel"
+    "all": "stellarharvest:block/service_tower_iron"
   }
 }

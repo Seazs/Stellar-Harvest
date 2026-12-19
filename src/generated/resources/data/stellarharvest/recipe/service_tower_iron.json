@@ -6,7 +6,7 @@
       "item": "minecraft:iron_bars"
     },
     "M": {
-      "tag": "c:ingots/copper"
+      "tag": "c:ingots/iron"
     }
   },
   "pattern": [
@@ -15,7 +15,7 @@
     "MBM"
   ],
   "result": {
-    "count": 4,
-    "id": "stellarharvest:service_tower_copper"
+    "count": 8,
+    "id": "stellarharvest:service_tower_iron"
   }
 }

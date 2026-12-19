@@ -103,7 +103,7 @@ public final class ServerConfig {
                 .defineInRange("scanTimeMultiplier", 1.5, 1.0, 100.0);
         BROADCAST_LEGENDARY = b.comment("Announce Legendary asteroids to every player on the server.")
                 .define("broadcastLegendary", true);
-        MAX_RELAYS = b.comment("Targeting relays counted by an array: each one, on its slot around the array, adds a scan channel to the base 1.")
+        MAX_RELAYS = b.comment("Targeting relays counted by an array heading its casing station: each one, on its slot around the station, adds a scan channel to the base 1.")
                 .defineInRange("maxRelaySlots", 5, 0, 5);
         b.comment("Asteroid classes: weight = relative chance, capacity = drones it holds,",
                 "richness = multiplier on the power of the drones mining it.").push("classes");

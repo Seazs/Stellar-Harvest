@@ -1,13 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "neoforge:not",
-      "value": {
-        "type": "neoforge:tag_empty",
-        "tag": "c:ingots/steel"
-      }
-    }
-  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_plate": {
@@ -22,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "stellarharvest:service_tower_steel"
+        "recipe": "stellarharvest:service_tower_diamond"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -35,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "stellarharvest:service_tower_steel"
+      "stellarharvest:service_tower_diamond"
     ]
   }
 }

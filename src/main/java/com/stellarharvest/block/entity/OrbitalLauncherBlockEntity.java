@@ -67,7 +67,7 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
     /** Block event telling clients to play a launch animation; its parameter (0-255) seeds the takeoff angle. */
     public static final int EVENT_LAUNCH = 1;
     /** Length of one launch animation; several can play at once. */
-    public static final int LAUNCH_ANIMATION_TICKS = 90, MAX_LAUNCH_ANIMATIONS = 8;
+    public static final int LAUNCH_ANIMATION_TICKS = 110, MAX_LAUNCH_ANIMATIONS = 8;
 
     /** A launch animation playing on the client: start time and angle seed. */
     public record Launch(long start, int seed) {}
@@ -164,6 +164,11 @@ public class OrbitalLauncherBlockEntity extends OwnedBlockEntity implements Menu
     /** Size of the launch capsule: small for the single block, full size on a launch pad. */
     public float launchScale() {
         return 0.55f;
+    }
+
+    /** True for the launch complex: a tall rocket that rises out of the well and waits before liftoff. */
+    public boolean largeRocket() {
+        return false;
     }
 
     /** Game time of the last launch effect (sound + animation event). */

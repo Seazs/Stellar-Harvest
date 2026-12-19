@@ -1,33 +1,63 @@
 {
   "variants": {
-    "active=false,facing=east": {
+    "active=false,facing=east,station=false": {
       "model": "stellarharvest:block/targeting_array",
       "y": 90
     },
-    "active=false,facing=north": {
+    "active=false,facing=east,station=true": {
+      "model": "stellarharvest:block/targeting_station",
+      "y": 90
+    },
+    "active=false,facing=north,station=false": {
       "model": "stellarharvest:block/targeting_array"
     },
-    "active=false,facing=south": {
+    "active=false,facing=north,station=true": {
+      "model": "stellarharvest:block/targeting_station"
+    },
+    "active=false,facing=south,station=false": {
       "model": "stellarharvest:block/targeting_array",
       "y": 180
     },
-    "active=false,facing=west": {
+    "active=false,facing=south,station=true": {
+      "model": "stellarharvest:block/targeting_station",
+      "y": 180
+    },
+    "active=false,facing=west,station=false": {
       "model": "stellarharvest:block/targeting_array",
       "y": 270
     },
-    "active=true,facing=east": {
+    "active=false,facing=west,station=true": {
+      "model": "stellarharvest:block/targeting_station",
+      "y": 270
+    },
+    "active=true,facing=east,station=false": {
       "model": "stellarharvest:block/targeting_array_on",
       "y": 90
     },
-    "active=true,facing=north": {
+    "active=true,facing=east,station=true": {
+      "model": "stellarharvest:block/targeting_station_on",
+      "y": 90
+    },
+    "active=true,facing=north,station=false": {
       "model": "stellarharvest:block/targeting_array_on"
     },
-    "active=true,facing=south": {
+    "active=true,facing=north,station=true": {
+      "model": "stellarharvest:block/targeting_station_on"
+    },
+    "active=true,facing=south,station=false": {
       "model": "stellarharvest:block/targeting_array_on",
       "y": 180
     },
-    "active=true,facing=west": {
+    "active=true,facing=south,station=true": {
+      "model": "stellarharvest:block/targeting_station_on",
+      "y": 180
+    },
+    "active=true,facing=west,station=false": {
       "model": "stellarharvest:block/targeting_array_on",
+      "y": 270
+    },
+    "active=true,facing=west,station=true": {
+      "model": "stellarharvest:block/targeting_station_on",
       "y": 270
     }
   }

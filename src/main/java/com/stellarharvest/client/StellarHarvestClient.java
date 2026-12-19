@@ -5,6 +5,7 @@ import com.stellarharvest.client.screen.OrbitalLauncherScreen;
 import com.stellarharvest.client.screen.TargetingArrayScreen;
 import com.stellarharvest.client.render.CaptureDishRenderer;
 import com.stellarharvest.client.render.FleetTerminalRenderer;
+import com.stellarharvest.client.render.LaunchPadRenderer;
 import com.stellarharvest.client.render.LaunchRenderer;
 import com.stellarharvest.client.render.TargetingArrayRenderer;
 import com.stellarharvest.registry.ModBlockEntities;
@@ -34,7 +35,7 @@ public final class StellarHarvestClient {
         event.registerBlockEntityRenderer(ModBlockEntities.FLEET_TERMINAL.get(), FleetTerminalRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CAPTURE_DISH_CONTROLLER.get(), CaptureDishRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ORBITAL_LAUNCHER.get(), LaunchRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.LAUNCH_PAD_CONTROLLER.get(), LaunchRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.LAUNCH_PAD_CONTROLLER.get(), LaunchPadRenderer::new);
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {

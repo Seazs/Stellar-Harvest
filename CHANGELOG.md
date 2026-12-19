@@ -28,18 +28,24 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   instead of experience droplets.
 
 ### Added
-- Launch pad multiblock: 5×5 pad with a Launch Well, plates and Energy / Item Ports, plus a service tower on a
-  corner whose material and height set the max drone tier (copper, steel, allthemodium, vibranium, unobtainium).
-  Launch effects rise from the well.
+- Launch complex multiblock: 7×7 pad with plates and Energy / Item Ports, a raised launch table (open flame
+  trenches, Launch Well on top), a water tower topped by the new Deluge Tank, and an optional 2×2 service tower
+  whose material and height set the max drone tier (iron, diamond, netherite, allthemodium, unobtainium); the
+  water tower must be as tall as the service tower. Each
+  launch raises a 5-block rocket out of the well; it waits on the table while smoke and steam pour out of the
+  trenches, then lifts off. Formed, the tower reaches out to the rocket with truss arms and the water tower is
+  drawn as a big tank with a pipe to the table. Tower segments now craft 8 at a time.
 - The single-block Orbital Receiver only takes in tier 1 and 2 resources; tier 3+ (iron included) needs the
   capture dish. Receiving items costs more: 200 FE × 2.5 per tier above 1 (half for the dish).
 - Capture dish multiblock: a receiver that uses half the FE per item (`receiver.captureDishEnergyMultiplier`),
   with Energy / Item Ports and capsule trails into its focus. Needs the open sky. Once formed, it is drawn as a
   radio telescope: a wide, shallow dish on a yoke, with a paneled rim and a glowing focus. It tilts up to 30°
   when it forms, then turns slowly forever; only its yoke keeps a hitbox.
-- Targeting relays: the Targeting Array now has 1 scan channel alone; each relay on one of its 5 slots (a
-  horseshoe two blocks around it, under the sky) adds one, up to 6 (`scanning.maxRelaySlots`). Beacons in channels
-  that are now locked pause and can be taken out.
+- Targeting station: the Targeting Array now has 1 scan channel alone. Built into the front of a 3×3×2 Machine
+  Casing station (Energy / Item Ports allowed in its lower layer; the array then shows as a full controller
+  block), each relay on one of its 5 slots around the station (on two Dish Masts, under the sky) adds one,
+  up to 6 (`scanning.maxRelaySlots`). Counted relays become dishes that slew together to the scanned sky, and the
+  hologram moves to the roof, bigger. Beacons in channels that are now locked pause and can be taken out.
 - In-game guide (GuideME, optional): craft a book with a Targeting Core. English and French.
 - Fleet Terminal: search box, resource tier filter, sort by tier, name or production, and fleet totals in items/s
   and FE/s (the receiver's energy use).

@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "stellarharvest:service_tower_steel"
+          "name": "stellarharvest:service_tower_iron"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "stellarharvest:blocks/service_tower_steel"
+  "random_sequence": "stellarharvest:blocks/service_tower_iron"
 }

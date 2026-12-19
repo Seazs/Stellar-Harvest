@@ -15,7 +15,7 @@
       "tag": "c:nether_stars"
     },
     "S": {
-      "item": "stellarharvest:service_tower_vibranium"
+      "item": "stellarharvest:service_tower_allthemodium"
     }
   },
   "pattern": [
@@ -24,7 +24,7 @@
     "MBM"
   ],
   "result": {
-    "count": 4,
+    "count": 8,
     "id": "stellarharvest:service_tower_unobtainium"
   }
 }

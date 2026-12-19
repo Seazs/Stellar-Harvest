@@ -133,26 +133,34 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('L', ModBlocks.ORBITAL_LAUNCHER).define('R', Tags.Items.STORAGE_BLOCKS_REDSTONE)
                 .unlockedBy("has_launcher", has(ModBlocks.ORBITAL_LAUNCHER))
                 .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.DELUGE_TANK)
+                .pattern("IGI").pattern("GWG").pattern("ICI")
+                .define('I', Tags.Items.INGOTS_IRON).define('G', Tags.Items.GLASS_BLOCKS)
+                .define('W', Items.WATER_BUCKET).define('C', ModBlocks.MACHINE_CASING)
+                .unlockedBy("has_plate", has(ModBlocks.LAUNCH_PLATE))
+                .save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.SERVICE_TOWER_CAP)
                 .pattern("ILI").pattern("ICI").pattern("III")
                 .define('I', Tags.Items.INGOTS_IRON).define('L', Items.REDSTONE_LAMP).define('C', ModItems.TARGETING_CORE)
                 .unlockedBy("has_plate", has(ModBlocks.LAUNCH_PLATE))
                 .save(out);
-        // service tower segments: 4 ingots of the tier material + 4 iron bars -> 4 segments
-        List<String> materials = List.of("c:ingots/copper", "c:ingots/steel", "c:ingots/allthemodium", "c:ingots/vibranium",
+        // service tower segments: 4 of the tier material + 4 iron bars -> 8 segments. The materials follow what the
+        // tier farms: iron, diamond, netherite (vanilla), then allthemodium and unobtainium (with a fallback recipe
+        // upgrading the previous segment when the pack has none)
+        List<String> materials = List.of("c:ingots/iron", "c:gems/diamond", "c:ingots/netherite", "c:ingots/allthemodium",
                 "c:ingots/unobtainium");
-        List<TagKey<Item>> fallbacks = List.of(Tags.Items.INGOTS_COPPER, Tags.Items.STORAGE_BLOCKS_IRON,
-                Tags.Items.INGOTS_NETHERITE, Tags.Items.INGOTS_NETHERITE, Tags.Items.NETHER_STARS);
+        List<TagKey<Item>> fallbacks = List.of(Tags.Items.INGOTS_IRON, Tags.Items.GEMS_DIAMOND, Tags.Items.INGOTS_NETHERITE,
+                Tags.Items.STORAGE_BLOCKS_NETHERITE, Tags.Items.NETHER_STARS);
         for (int i = 0; i < materials.size(); i++) {
             var block = ModBlocks.SERVICE_TOWERS.get(i);
             TagKey<Item> tag = itemTag(materials.get(i));
             ShapedRecipeBuilder main = segment(block, Ingredient.of(tag));
-            if (i == 0) {
+            if (i < 3) {
                 main.save(out);
                 continue;
             }
             main.save(out.withConditions(notEmpty(tag)));
-            ShapedRecipeBuilder fallback = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, block, 4)
+            ShapedRecipeBuilder fallback = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, block, 8)
                     .pattern("MBM").pattern("BSB").pattern("MBM")
                     .define('M', fallbacks.get(i)).define('B', Items.IRON_BARS)
                     .define('S', ModBlocks.SERVICE_TOWERS.get(i - 1))
@@ -163,7 +171,7 @@ public class ModRecipeProvider extends RecipeProvider {
     }
 
     private static ShapedRecipeBuilder segment(net.neoforged.neoforge.registries.DeferredBlock<?> block, Ingredient material) {
-        return ShapedRecipeBuilder.shaped(RecipeCategory.MISC, block.get(), 4)
+        return ShapedRecipeBuilder.shaped(RecipeCategory.MISC, block.get(), 8)
                 .pattern("MBM").pattern("B B").pattern("MBM")
                 .define('M', material).define('B', Items.IRON_BARS)
                 .unlockedBy("has_plate", has(ModBlocks.LAUNCH_PLATE));

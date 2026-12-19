@@ -30,9 +30,9 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
 - **Asteroid scanning**: the Targeting Array scans up to 6 beacons at once (with relays) on a telescope screen. Each beacon
   finds one asteroid of a random class, from a small Fragment (32 drones, ×0.5) to a Legendary find (192 drones,
   ×10). Grow your asteroids and your drones together.
-- **Multiblocks**: a **launch pad** whose service tower (copper to unobtainium) unlocks drone tiers 3 to 6,
-  a **capture dish** that receives at half the energy cost, and **relays** that take the Targeting Array from 1 to
-  6 scan channels.
+- **Multiblocks**: a **launch complex** whose service tower (iron, diamond, netherite, allthemodium, unobtainium) unlocks drone tiers 3 to 6,
+  a **capture dish** that receives at half the energy cost, and a **targeting station** whose relay dishes take
+  the Targeting Array from 1 to 6 scan channels.
 - **One receiver for your whole fleet**: production lands in one block, ready for pipes, AE2 or Refined
   Storage. The buffer is kept in orbit, so breaking the receiver loses nothing.
 - **Fleet terminal**: assign drones to asteroids per tier, auto-balance them, and see live throughput. Search,
@@ -54,7 +54,7 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
    | Block | Role |
    |---|---|
    | **Targeting Array** | Scans targeting beacons (1 at a time, up to 6 with relays). Each beacon finds one asteroid of a random class; the first one unlocks the resource. |
-   | **Orbital Launcher** | Launches mining drones (tiers 1-2) into your orbital fleet. Tiers 3-6 need a launch pad. |
+   | **Orbital Launcher** | Launches mining drones (tiers 1-2) into your orbital fleet. Tiers 3-6 need a launch complex. |
    | **Orbital Receiver** | Receives everything your fleet mines and pushes it into adjacent inventories. Uses FE per item. |
    | **Fleet Terminal** | A standing console (2 blocks tall) whose screen shows your fleet's rate live; opens the fleet overview to assign drones to asteroids. |
 
@@ -68,14 +68,20 @@ common `c:` tags, and asteroids for mods you don't have are hidden.
 
 Then grow into the multiblocks (see the in-game guide or JEI's info pages):
 
-- **Launch pad**: a 5×5 pad around a Launch Well, with a Launch Pad Controller in the middle of one edge and
-  Energy / Item Ports on the edge. A service tower on a corner (one material, topped by a cap) sets the max
-  drone tier: copper T2 (3 floors), steel T3 (4), allthemodium T4 (5), vibranium T5 (6), unobtainium T6 (7).
+- **Launch complex**: a 7×7 pad with a Launch Pad Controller in the middle of one edge and Energy / Item Ports
+  on the edge; a 3×3 launch table two blocks high in the middle (Machine Casing corners, open flame trenches,
+  Launch Well on top); a water tower (Machine Casing column + Deluge Tank) on a corner. A 2×2 service tower on
+  another corner (one material, each column topped by a cap) sets the max drone tier: iron T2 (3 floors),
+  diamond T3 (4), netherite T4 (5), allthemodium T5 (6), unobtainium T6 (7); the water tower needs as many
+  casings as the tower has floors. Each launch raises a 5-block rocket
+  out of the well, lights it on the table and sends it up.
 - **Capture dish**: a 3×3×2 base of Machine Casing with the controller and ports, a stepped 5×5 dish, two masts
   and a focus under the open sky. Half the FE per item of the Orbital Receiver. Once formed, it turns into a
   tilted radio-telescope dish.
-- **Targeting relays**: the Targeting Array has 1 scan channel; each relay on one of its 5 slots (a horseshoe two
-  blocks around it, open at the front, under the sky) adds one, up to 6.
+- **Targeting station**: the Targeting Array has 1 scan channel alone. Built into the front of a 3×3×2 Machine
+  Casing station (Energy / Item Ports allowed in its lower layer), each relay on one of its 5 slots (a horseshoe around the station, on two Dish Masts, under the
+  sky) adds one, up to 6. The relays turn into dishes that slew together while scanning; the hologram moves to
+  the roof.
 
 Your fleet is tied to you, not to a block: you can move, break or rebuild any machine without losing
 progress. Only one receiver is active per player: the last one you placed, or the one you sneak-use.

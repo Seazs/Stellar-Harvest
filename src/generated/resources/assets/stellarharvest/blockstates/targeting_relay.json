@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,formed=false": {
       "model": "stellarharvest:block/targeting_relay",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,formed=true": {
+      "model": "stellarharvest:block/targeting_relay_mount",
+      "y": 90
+    },
+    "facing=north,formed=false": {
       "model": "stellarharvest:block/targeting_relay"
     },
-    "facing=south": {
+    "facing=north,formed=true": {
+      "model": "stellarharvest:block/targeting_relay_mount"
+    },
+    "facing=south,formed=false": {
       "model": "stellarharvest:block/targeting_relay",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,formed=true": {
+      "model": "stellarharvest:block/targeting_relay_mount",
+      "y": 180
+    },
+    "facing=west,formed=false": {
       "model": "stellarharvest:block/targeting_relay",
+      "y": 270
+    },
+    "facing=west,formed=true": {
+      "model": "stellarharvest:block/targeting_relay_mount",
       "y": 270
     }
   }

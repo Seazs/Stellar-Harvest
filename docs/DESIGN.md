@@ -217,12 +217,15 @@ Validated with concept sheets (`tools/multiblock_concepts.py`). Style: **AE2 / R
 (light gray casings, one colored accent per machine).
 
 ### Launcher: launch pad with an upgradable service tower
+> Superseded on 2026-12-19 by the 7×7 **launch complex C3** (see the implementation notes below); the tier
+> rule of the tower is unchanged.
+
 - 5×5 pad in front of the **controller** (controller in the middle of one edge, facing out). Center =
   **launch well**; every other cell = **launch plate** (plain or hazard-striped, both accepted) or an
   **energy port** / **item port** (on the edge).
 - A **service tower** on any corner: a stack of segments of one material, topped by a **tower cap**.
   Max drone tier = material tier, and each tier needs one more floor:
-  no tower T1 · copper T2 (3 floors) · steel T3 (4) · allthemodium T4 (5) · vibranium T5 (6) ·
+  no tower T1 · iron T2 (3 floors) · diamond T3 (4) · netherite T4 (5) · allthemodium T5 (6) ·
   unobtainium T6 (7). Effective tier = min(material tier, floors − 1); no cap → T1.
 - Upgrading = rebuilding the tower higher with the new material (segments drop as items).
 - The pad re-checks its structure once per second; ports forward energy/items to the controller.
@@ -249,9 +252,8 @@ Validated with concept sheets (`tools/multiblock_concepts.py`). Style: **AE2 / R
 - The targeting array block becomes a **holographic table** (¾ block high): a hologram of the asteroid
   belt turns above it; the targeted asteroid blinks, turns green when found.
 - **Relays** (mini-dish on a pole), with sky access: **+1 scan channel each**. Revised 2026-12-19: the array
-  has **1 channel** alone and **6 with 5 relays**. The relays go on **imposed slots** around the table: a
-  horseshoe two blocks away on the table's level, open on the screen side (both sides + the 3 back cells).
-  Checked every 2 seconds.
+  has **1 channel** alone and **6 with 5 relays**. The relays go on **imposed slots** (since the T2 station:
+  around the station, on two Dish Masts, see the implementation notes). Checked every 2 seconds.
 - A channel that loses its relay pauses (energy refunded); its beacon can still be taken out.
 
 ### Implementation notes (2026-12-19)
@@ -266,7 +268,7 @@ Validated with concept sheets (`tools/multiblock_concepts.py`). Style: **AE2 / R
   `itemEnergyCost` / `itemEnergyTierMultiplier` so existing worlds get the new defaults).
 - Launch trail: flame/smoke particles are "always visible" and fill the path flown each tick, so the trail
   follows the capsule up to its 110-block ceiling (vanilla drops particles past 32 blocks from the camera).
-- Tower segment recipes use `c:ingots/<material>`; when a tag is empty (no steel / Allthemodium in the pack), a
+- Tower segment recipes use `c:ingots/<material>`; when a tag is empty (no Allthemodium / Unobtainium in the pack), a
   fallback recipe upgrades the previous segment with iron blocks, netherite or nether stars.
 - In-game guide: **GuideME**, optional (data-driven guide `stellarharvest:guide`, recipe book + Targeting Core,
   only loaded with GuideME). Pages in `assets/stellarharvest/guides/stellarharvest/guide/` (EN, `_fr_fr/` FR).
@@ -295,6 +297,38 @@ Validated with concept sheets (`tools/multiblock_concepts.py`). Style: **AE2 / R
   heading (seeded by the event, the same for every player). Smaller capsule from the top of the single-block
   launcher. Sound: one of the three riptide whooshes, with volume and pitch spread.
 - Terminal: both halves reach the back of the block (flush against a wall); inventory icon scaled to fit its slot.
+- **Launch complex C3 (validated 2026-12-19, replaces the 5×5 pad)**, chosen from `report_renders.py` ->
+  `launch_c_variants.png` (the user wanted the launcher more impressive, on a 7×7 pad):
+  - layer 0: 7×7 of launch plates in front of the controller (middle of one edge), ports anywhere on the edge;
+  - launch table on the center 3×3, two high: Machine Casing on the 4 lower corners, the lower cross left
+    **empty** (flame trenches), launch plates on top around the launch well (well 2 blocks above the pad);
+  - **water tower**, required, on a corner cell: a Machine Casing column (height: see the revisions below) + a **Deluge Tank** (new block, hidden once
+    formed like the dish parts, solid hitbox kept); drawn as a white tank with a blue band, conical roof, pipe
+    down and across to the table;
+  - **service tower**, optional, 2×2 on another corner: 4 columns of the same material and height, each with a
+    cap (same tier rule as before). Formed: truss arms from its inner corner to the rocket, one per 1.5 blocks of
+    height from 2.4. Tower segments craft 8 at a time (4 columns now);
+  - animation: a 4.7-block rocket rises out of the well (0.9 s), waits on the table with its engine lit (0.6 s,
+    smoke and steam out of the 4 trenches), then climbs to 130 blocks; same lean / overlap / sound rules.
+- **Targeting station T2 (validated 2026-12-19)**, chosen from `report_renders.py` -> `targeting_options.png`
+  (the single table looked small next to the other two multiblocks):
+  - the array alone keeps 1 channel; built into the front middle of a 3×3×2 Machine Casing box (the station), it
+    counts relays;
+  - relay slots moved around the station (right, back from the array): (−3, 0), (−3, 4), (0, 5), (3, 4), (3, 0),
+    front left open; each relay stands on **two Dish Masts**, under the sky;
+  - counted relays get `formed=true` (model reduced to the mount) and the array draws their dishes: all aim at the
+    same seeded sky point, a new one every 8 s while scanning, parked toward the back at 55° when idle, eased;
+  - the hologram moves to the station roof, ×2.4.
+- **Revisions (validated 2026-12-19, after the user tested C3 / T2):**
+  - targeting station: Energy / Item Ports may replace any casing of the lower layer; once the station is formed
+    the array block switches to a full controller model (`station=true`, cyan-accent front) so no gap is left
+    under the upper layer;
+  - the "umbilical tower" is called **service tower** again (the user found the name unclear);
+  - **the water tower grows with the tier**: a column of at least 2 casings under the Deluge Tank, and tier =
+    min(material, tower floors − 1, water casings − 1), so tier N needs N + 1 casings;
+  - **tower materials follow what each tier farms**: iron T2, diamond T3, netherite T4, allthemodium T5,
+    unobtainium T6 (block ids `service_tower_<material>`; copper / steel / vibranium segments already placed disappear from existing worlds).
+    Vanilla materials have no fallback; allthemodium falls back to netherite blocks, unobtainium to nether stars.
 - Still to do: Jade lines for pad tier / dish state.
 
 ## Open questions

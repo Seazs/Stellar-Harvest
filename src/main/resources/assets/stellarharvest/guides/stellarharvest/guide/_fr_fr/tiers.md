@@ -22,9 +22,9 @@ Chaque ressource a un tier de 1 à 6, comme chaque drone.
 
 | Tier | Matériau du drone | Lancé par |
 | --- | --- | --- |
-| 1 | Fer | lanceur orbital, tout pas de tir |
-| 2 | Or | lanceur orbital, tour en cuivre |
-| 3 | Diamant | tour en acier |
-| 4 | Netherite | tour en allthemodium |
-| 5 | Allthemodium | tour en vibranium |
+| 1 | Fer | lanceur orbital, tout complexe de lancement |
+| 2 | Or | lanceur orbital, tour en fer |
+| 3 | Diamant | tour en diamant |
+| 4 | Netherite | tour en netherite |
+| 5 | Allthemodium | tour en allthemodium |
 | 6 | Unobtainium | tour en unobtainium |

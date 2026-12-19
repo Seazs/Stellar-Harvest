@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "stellarharvest:service_tower_vibranium"
+          "name": "stellarharvest:service_tower_diamond"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "stellarharvest:blocks/service_tower_vibranium"
+  "random_sequence": "stellarharvest:blocks/service_tower_diamond"
 }

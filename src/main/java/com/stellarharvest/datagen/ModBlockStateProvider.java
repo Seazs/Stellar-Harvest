@@ -4,6 +4,7 @@ import com.stellarharvest.block.OwnedMachineBlock;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import com.stellarharvest.block.FleetTerminalBlock;
+import com.stellarharvest.block.TargetingArrayBlock;
 import com.stellarharvest.block.TargetingRelayBlock;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
@@ -139,6 +140,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
         simpleBlockWithItem(ModBlocks.SERVICE_TOWER_CAP.get(),
                 models().cubeColumn("service_tower_cap", tex("service_tower_cap_side"), tex("service_tower_cap_top")));
         simpleBlockWithItem(ModBlocks.MACHINE_CASING.get(), models().cubeAll("machine_casing", tex("machine_casing")));
+        simpleBlockWithItem(ModBlocks.DELUGE_TANK.get(),
+                models().cubeColumn("deluge_tank", tex("deluge_tank_side"), tex("deluge_tank_top")));
         simpleBlockWithItem(ModBlocks.ENERGY_PORT.get(), models().cubeAll("energy_port", tex("energy_port")));
         simpleBlockWithItem(ModBlocks.ITEM_PORT.get(), models().cubeAll("item_port", tex("item_port")));
         simpleBlockWithItem(ModBlocks.DISH_PANEL.get(),
@@ -176,8 +179,15 @@ public class ModBlockStateProvider extends BlockStateProvider {
         String name = "targeting_array";
         ModelFile idle = table(name, tex(name + "_front"), tex(name + "_top"));
         ModelFile active = table(name + "_on", tex(name + "_front_on"), tex(name + "_top_on"));
+        // built into a station: a full controller block, flush with the casings around it
+        ModelFile station = models().orientableWithBottom("targeting_station", tex("machine_casing"),
+                tex("targeting_station_front"), tex("machine_bottom"), tex("machine_casing"));
+        ModelFile stationOn = models().orientableWithBottom("targeting_station_on", tex("machine_casing"),
+                tex("targeting_station_front_on"), tex("machine_bottom"), tex("machine_casing"));
         getVariantBuilder(ModBlocks.TARGETING_ARRAY.get()).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(state.getValue(OwnedMachineBlock.ACTIVE) ? active : idle)
+                .modelFile(state.getValue(TargetingArrayBlock.STATION)
+                        ? (state.getValue(OwnedMachineBlock.ACTIVE) ? stationOn : station)
+                        : (state.getValue(OwnedMachineBlock.ACTIVE) ? active : idle))
                 .rotationY(((int) state.getValue(OwnedMachineBlock.FACING).toYRot() + 180) % 360)
                 .build());
         simpleBlockItem(ModBlocks.TARGETING_ARRAY.get(), idle);
@@ -219,8 +229,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
         box(b, 7.5f, 11, 7.5f, 8.5f, 14, 8.5f, "#pole", "#pole", tilt);
         b.element().from(7, 14, 7).to(9, 16, 9).allFaces((dir, face) -> face.texture("#tip").emissivity(15, 15))
                 .rotation().origin(8, 10, 8).axis(Direction.Axis.X).angle(tilt).end().end();
+        // formed (drawn by the array): only the mount stays, the dish is animated
+        BlockModelBuilder mount = models().withExistingParent("targeting_relay_mount", mcLoc("block/block"))
+                .texture("base", tex("machine_casing")).texture("pole", tex("dish_mast"))
+                .texture("particle", tex("machine_casing"));
+        box(mount, 5, 0, 5, 11, 2, 11, "#base", "#base", 0);
+        box(mount, 7, 2, 7, 9, 9, 9, "#pole", "#pole", 0);
         getVariantBuilder(ModBlocks.TARGETING_RELAY.get()).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(b)
+                .modelFile(state.getValue(TargetingRelayBlock.FORMED) ? mount : b)
                 .rotationY(((int) state.getValue(TargetingRelayBlock.FACING).toYRot() + 180) % 360)
                 .build());
         simpleBlockItem(ModBlocks.TARGETING_RELAY.get(), b);

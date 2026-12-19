@@ -6,7 +6,9 @@ import com.mojang.authlib.GameProfile;
 import com.stellarharvest.advancement.FleetAdvancements;
 import com.stellarharvest.advancement.FleetTrigger;
 import com.stellarharvest.block.OwnedMachineBlock;
-import com.stellarharvest.block.DishPartBlock;
+import com.stellarharvest.block.FormedPartBlock;
+import com.stellarharvest.block.TargetingArrayBlock;
+import com.stellarharvest.block.TargetingRelayBlock;
 import com.stellarharvest.block.FleetTerminalBlock;
 import com.stellarharvest.block.entity.CaptureDishControllerBlockEntity;
 import com.stellarharvest.block.entity.FleetTerminalBlockEntity;
@@ -247,8 +249,13 @@ public final class StellarHarvestGameTests {
         UUID owner = UUID.randomUUID();
         ResourceLocation stone = StellarHarvest.id("stone");
         helper.setBlock(ARRAY, ModBlocks.TARGETING_ARRAY.get());
-        // the array has one channel alone: one relay on its west slot opens the second
-        helper.setBlock(new BlockPos(2, 1, 4), ModBlocks.TARGETING_RELAY.get());
+        // the array has one channel alone: heading a station, one relay on its west slot opens the second
+        for (BlockPos cell : TargetingArrayBlockEntity.stationCells(helper.absolutePos(ARRAY), Direction.NORTH)) {
+            helper.getLevel().setBlockAndUpdate(cell, ModBlocks.MACHINE_CASING.get().defaultBlockState());
+        }
+        helper.setBlock(new BlockPos(1, 1, 4), ModBlocks.DISH_MAST.get());
+        helper.setBlock(new BlockPos(1, 2, 4), ModBlocks.DISH_MAST.get());
+        helper.setBlock(new BlockPos(1, 3, 4), ModBlocks.TARGETING_RELAY.get());
         TargetingArrayBlockEntity array = helper.getBlockEntity(ARRAY);
         array.refreshRelays(helper.getLevel());
         array.setOwner(owner, "test");
@@ -601,27 +608,46 @@ public final class StellarHarvestGameTests {
     }
     // ---- multiblocks
 
-    /** Builds a launch pad whose controller sits at (4, 1, 0) facing north; the pad covers x 2..6, z 0..4. */
+    /**
+     * Builds a launch complex whose controller sits at (4, 1, 0) facing north: pad x 1..7, z 0..6 around (4, 1, 3),
+     * launch table at y 2..3 (well at (4, 3, 3)), water tower (7 casings, tall enough for tier 6) on the (7, z 0)
+     * corner, ports on the edge. No service tower.
+     */
     private static LaunchPadControllerBlockEntity buildPad(GameTestHelper helper) {
         BlockPos controller = new BlockPos(4, 1, 0);
         helper.setBlock(controller, ModBlocks.LAUNCH_PAD_CONTROLLER.get().defaultBlockState()
                 .setValue(OwnedMachineBlock.FACING, Direction.NORTH));
-        for (int x = 2; x <= 6; x++) {
-            for (int z = 0; z <= 4; z++) {
+        for (int x = 1; x <= 7; x++) {
+            for (int z = 0; z <= 6; z++) {
                 BlockPos p = new BlockPos(x, 1, z);
                 if (!p.equals(controller)) helper.setBlock(p, (x + z) % 2 == 0 ? ModBlocks.LAUNCH_PLATE.get() : ModBlocks.LAUNCH_PLATE_HAZARD.get());
             }
         }
-        helper.setBlock(new BlockPos(4, 1, 2), ModBlocks.LAUNCH_WELL.get());
-        helper.setBlock(new BlockPos(6, 1, 1), ModBlocks.ENERGY_PORT.get());
-        helper.setBlock(new BlockPos(2, 1, 3), ModBlocks.ITEM_PORT.get());
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx != 0 && dz != 0) helper.setBlock(new BlockPos(4 + dx, 2, 3 + dz), ModBlocks.MACHINE_CASING.get());
+                helper.setBlock(new BlockPos(4 + dx, 3, 3 + dz), ModBlocks.LAUNCH_PLATE_HAZARD.get());
+            }
+        }
+        helper.setBlock(PAD_WELL, ModBlocks.LAUNCH_WELL.get());
+        for (int y = 2; y <= 8; y++) helper.setBlock(new BlockPos(7, y, 0), ModBlocks.MACHINE_CASING.get());
+        helper.setBlock(PAD_TANK, ModBlocks.DELUGE_TANK.get());
+        helper.setBlock(new BlockPos(7, 1, 1), ModBlocks.ENERGY_PORT.get());
+        helper.setBlock(new BlockPos(1, 1, 3), ModBlocks.ITEM_PORT.get());
         return helper.getBlockEntity(controller);
     }
 
+    private static final BlockPos PAD_WELL = new BlockPos(4, 3, 3), PAD_TANK = new BlockPos(7, 9, 0);
+
+    /** Service tower on the x 1..2, z 5..6 corner: four columns of {@code floors} segments, capped or not. */
     private static void tower(GameTestHelper helper, int material, int floors, boolean cap) {
-        for (int y = 2; y <= 12; y++) helper.setBlock(new BlockPos(2, y, 4), Blocks.AIR);
-        for (int i = 0; i < floors; i++) helper.setBlock(new BlockPos(2, 2 + i, 4), ModBlocks.SERVICE_TOWERS.get(material - 2).get());
-        if (cap) helper.setBlock(new BlockPos(2, 2 + floors, 4), ModBlocks.SERVICE_TOWER_CAP.get());
+        for (int x = 1; x <= 2; x++) {
+            for (int z = 5; z <= 6; z++) {
+                for (int y = 2; y <= 11; y++) helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                for (int i = 0; i < floors; i++) helper.setBlock(new BlockPos(x, 2 + i, z), ModBlocks.SERVICE_TOWERS.get(material - 2).get());
+                if (cap) helper.setBlock(new BlockPos(x, 2 + floors, z), ModBlocks.SERVICE_TOWER_CAP.get());
+            }
+        }
     }
 
     /** The pad forms with plates, a well and edge ports; its tower sets the tier (material, floors - 1, cap needed). */
@@ -632,23 +658,57 @@ public final class StellarHarvestGameTests {
         helper.assertTrue(pad.isFormed(), "the pad should be formed");
         // clients get the well's position for the launch animation
         CompoundTag sync = pad.getUpdateTag(helper.getLevel().registryAccess());
-        helper.assertTrue(sync.contains("Well") && BlockPos.of(sync.getLong("Well")).equals(helper.absolutePos(new BlockPos(4, 1, 2))),
+        helper.assertTrue(sync.contains("Well") && BlockPos.of(sync.getLong("Well")).equals(helper.absolutePos(PAD_WELL)),
                 "the update tag should carry the launch well");
+        helper.assertTrue(sync.contains("Tank") && BlockPos.of(sync.getLong("Tank")).equals(helper.absolutePos(PAD_TANK)),
+                "the update tag should carry the deluge tank");
+        // the deluge tank hides behind the drawn water tower and keeps a full collision box
+        helper.assertBlockProperty(PAD_TANK, FormedPartBlock.FORMED, true);
+        helper.assertTrue(collision(helper, PAD_TANK).equals(Shapes.block()), "the tank stays solid");
         helper.assertTrue(pad.maxTier() == 1, "no tower: tier 1, got " + pad.maxTier());
         helper.assertTrue(pad.shape().ports().size() == 2, "both ports should be found");
         tower(helper, 2, 3, true);
         pad.recheck(helper.getLevel());
-        helper.assertTrue(pad.maxTier() == 2, "copper, 3 floors: tier 2, got " + pad.maxTier());
+        helper.assertTrue(pad.maxTier() == 2, "iron, 3 floors: tier 2, got " + pad.maxTier());
+        helper.assertTrue(helper.absolutePos(new BlockPos(2, 2, 5)).equals(pad.shape().tower()),
+                "the tower position is its column nearest the table");
+        helper.setBlock(new BlockPos(1, 4, 6), ModBlocks.SERVICE_TOWERS.get(1).get());
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(pad.isFormed() && pad.maxTier() == 1, "a mixed column breaks the tower, got " + pad.maxTier());
         tower(helper, 3, 3, true);
         pad.recheck(helper.getLevel());
-        helper.assertTrue(pad.maxTier() == 2, "steel, 3 floors: still tier 2, got " + pad.maxTier());
+        helper.assertTrue(pad.maxTier() == 2, "diamond, 3 floors: still tier 2, got " + pad.maxTier());
         tower(helper, 6, 7, true);
         pad.recheck(helper.getLevel());
         helper.assertTrue(pad.maxTier() == 6, "unobtainium, 7 floors: tier 6, got " + pad.maxTier());
+        // the water tower must keep up: 4 casings cap the tier at 3
+        helper.setBlock(new BlockPos(7, 6, 0), ModBlocks.DELUGE_TANK.get());
+        for (int y = 7; y <= 9; y++) helper.setBlock(new BlockPos(7, y, 0), Blocks.AIR);
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(pad.maxTier() == 3, "a 4-casing water tower caps at tier 3, got " + pad.maxTier());
+        helper.setBlock(new BlockPos(7, 6, 0), ModBlocks.MACHINE_CASING.get());
+        helper.setBlock(new BlockPos(7, 7, 0), ModBlocks.MACHINE_CASING.get());
+        helper.setBlock(new BlockPos(7, 8, 0), ModBlocks.MACHINE_CASING.get());
+        helper.setBlock(PAD_TANK, ModBlocks.DELUGE_TANK.get());
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(pad.maxTier() == 6, "water tower restored: tier 6, got " + pad.maxTier());
         tower(helper, 6, 7, false);
         pad.recheck(helper.getLevel());
         helper.assertTrue(pad.maxTier() == 1, "no cap: tier 1, got " + pad.maxTier());
-        helper.setBlock(new BlockPos(4, 1, 2), ModBlocks.LAUNCH_PLATE.get());
+        // the flame trenches must stay open
+        helper.setBlock(new BlockPos(4, 2, 2), ModBlocks.MACHINE_CASING.get());
+        pad.recheck(helper.getLevel());
+        helper.assertFalse(pad.isFormed(), "a blocked trench breaks the complex");
+        helper.setBlock(new BlockPos(4, 2, 2), Blocks.AIR);
+        // no water tower, no complex; the tank shows again
+        helper.setBlock(new BlockPos(7, 3, 0), Blocks.AIR);
+        pad.recheck(helper.getLevel());
+        helper.assertFalse(pad.isFormed(), "without its water tower the complex must not form");
+        helper.assertBlockProperty(PAD_TANK, FormedPartBlock.FORMED, false);
+        helper.setBlock(new BlockPos(7, 3, 0), ModBlocks.MACHINE_CASING.get());
+        pad.recheck(helper.getLevel());
+        helper.assertTrue(pad.isFormed(), "the water tower is back");
+        helper.setBlock(PAD_WELL, ModBlocks.LAUNCH_PLATE.get());
         pad.recheck(helper.getLevel());
         helper.assertFalse(pad.isFormed(), "without its well the pad must not form");
         helper.succeed();
@@ -659,16 +719,16 @@ public final class StellarHarvestGameTests {
     public static void launchPadPortsForwardCapabilities(GameTestHelper helper) {
         LaunchPadControllerBlockEntity pad = buildPad(helper);
         pad.recheck(helper.getLevel());
-        var energy = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(new BlockPos(6, 1, 1)), null);
+        var energy = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(new BlockPos(7, 1, 1)), null);
         helper.assertTrue(energy != null && energy.receiveEnergy(1000, false) == 1000, "the energy port should feed the controller");
         helper.assertTrue(pad.energy().getEnergyStored() == 1000, "the controller should hold the energy");
-        var items = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(new BlockPos(2, 1, 3)), null);
+        var items = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(new BlockPos(1, 1, 3)), null);
         helper.assertTrue(items != null && items.insertItem(0, new ItemStack(ModItems.drone(1)), false).isEmpty(),
                 "the item port should take drones");
-        helper.setBlock(new BlockPos(4, 1, 2), Blocks.AIR);
+        helper.setBlock(PAD_WELL, Blocks.AIR);
         pad.recheck(helper.getLevel());
         helper.assertTrue(helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK,
-                helper.absolutePos(new BlockPos(6, 1, 1)), null) == null, "an unformed pad's port exposes nothing");
+                helper.absolutePos(new BlockPos(7, 1, 1)), null) == null, "an unformed pad's port exposes nothing");
         helper.succeed();
     }
 
@@ -686,7 +746,7 @@ public final class StellarHarvestGameTests {
         pad.inventory().setStackInSlot(0, new ItemStack(ModItems.drone(2)));
         pad.serverTick(helper.getLevel());
         Fleet fleet = OrbitalData.get(helper.getLevel().getServer()).fleet(owner);
-        helper.assertTrue(fleet.robots(2) == 1, "the T2 drone should launch from a copper tower");
+        helper.assertTrue(fleet.robots(2) == 1, "the T2 drone should launch from an iron tower");
 
         BlockPos single = new BlockPos(8, 1, 8);
         helper.setBlock(single, ModBlocks.ORBITAL_LAUNCHER.get());
@@ -731,8 +791,8 @@ public final class StellarHarvestGameTests {
         helper.assertTrue(helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
                 helper.absolutePos(new BlockPos(5, 1, 3)), null) != null, "the item port should expose the buffer");
         // formed: the dish blocks hide behind the smooth render; broken: they show again
-        helper.assertBlockProperty(new BlockPos(2, 5, 1), DishPartBlock.FORMED, true);
-        helper.assertBlockProperty(new BlockPos(4, 5, 3), DishPartBlock.FORMED, true);
+        helper.assertBlockProperty(new BlockPos(2, 5, 1), FormedPartBlock.FORMED, true);
+        helper.assertBlockProperty(new BlockPos(4, 5, 3), FormedPartBlock.FORMED, true);
         // formed shapes: the yoke's foot (center panel) and masts stay solid, the swept panels and focus go empty
         helper.assertTrue(collision(helper, new BlockPos(4, 3, 3)).equals(Shapes.block()), "the center panel stays solid");
         helper.assertTrue(collision(helper, new BlockPos(4, 4, 3)).equals(Shapes.block()), "the masts stay solid");
@@ -741,8 +801,8 @@ public final class StellarHarvestGameTests {
         helper.setBlock(new BlockPos(4, 6, 3), Blocks.AIR);
         dish.recheck(helper.getLevel());
         helper.assertFalse(dish.shape().formed(), "no focus, no dish");
-        helper.assertBlockProperty(new BlockPos(2, 5, 1), DishPartBlock.FORMED, false);
-        helper.assertBlockProperty(new BlockPos(4, 4, 3), DishPartBlock.FORMED, false);
+        helper.assertBlockProperty(new BlockPos(2, 5, 1), FormedPartBlock.FORMED, false);
+        helper.assertBlockProperty(new BlockPos(4, 4, 3), FormedPartBlock.FORMED, false);
         helper.assertFalse(collision(helper, new BlockPos(2, 5, 1)).isEmpty(), "unformed panels are solid again");
         helper.succeed();
     }
@@ -752,31 +812,74 @@ public final class StellarHarvestGameTests {
         return helper.getLevel().getBlockState(pos).getCollisionShape(helper.getLevel(), pos);
     }
 
-    /** The array has 1 channel; each relay on one of its 5 horseshoe slots adds one. Elsewhere a relay counts for nothing. */
+    /**
+     * The array alone has 1 channel. Heading a 3x3x2 casing station, each relay on one of its 5 slots (on two Dish
+     * Masts, under the sky) adds one and is drawn by the array (FORMED); anything missing drops channels back.
+     */
     @GameTest(template = LARGE)
     public static void relaysAddScanChannels(GameTestHelper helper) {
-        BlockPos at = new BlockPos(4, 1, 4);
+        BlockPos at = new BlockPos(4, 1, 2);
         helper.setBlock(at, ModBlocks.TARGETING_ARRAY.get().defaultBlockState().setValue(OwnedMachineBlock.FACING, Direction.NORTH));
         TargetingArrayBlockEntity array = helper.getBlockEntity(at);
         array.refreshRelays(helper.getLevel());
         helper.assertTrue(array.activeChannels() == 1, "1 channel without relays, got " + array.activeChannels());
         ItemStack beacon = ModItems.TARGETING_BEACON.get().forTarget(StellarHarvest.id("stone"));
         helper.assertFalse(array.inventory().isItemValid(1, beacon), "channel 2 is locked without a relay");
-        // in front of the array (north, its screen side) and too far: not slots
-        helper.setBlock(new BlockPos(4, 1, 2), ModBlocks.TARGETING_RELAY.get());
-        helper.setBlock(new BlockPos(1, 1, 4), ModBlocks.TARGETING_RELAY.get());
-        array.refreshRelays(helper.getLevel());
-        helper.assertTrue(array.activeChannels() == 1, "relays off their slots must not count, got " + array.activeChannels());
+        // relays on their poles, but no station yet
         List<BlockPos> slots = TargetingArrayBlockEntity.relaySlots(helper.absolutePos(at), Direction.NORTH);
-        helper.assertTrue(slots.contains(helper.absolutePos(new BlockPos(4, 1, 6))), "the back middle should be a slot");
-        helper.assertTrue(slots.contains(helper.absolutePos(new BlockPos(2, 1, 4))), "the sides should be slots");
-        for (BlockPos slot : slots) helper.getLevel().setBlockAndUpdate(slot, ModBlocks.TARGETING_RELAY.get().defaultBlockState());
+        helper.assertTrue(slots.contains(helper.absolutePos(new BlockPos(4, 3, 7))), "the back middle should be a slot");
+        helper.assertTrue(slots.contains(helper.absolutePos(new BlockPos(1, 3, 2))), "the sides should be slots");
+        for (BlockPos slot : slots) {
+            helper.getLevel().setBlockAndUpdate(slot.below(2), ModBlocks.DISH_MAST.get().defaultBlockState());
+            helper.getLevel().setBlockAndUpdate(slot.below(), ModBlocks.DISH_MAST.get().defaultBlockState());
+            helper.getLevel().setBlockAndUpdate(slot, ModBlocks.TARGETING_RELAY.get().defaultBlockState());
+        }
         array.refreshRelays(helper.getLevel());
+        helper.assertTrue(array.activeChannels() == 1, "relays need the station, got " + array.activeChannels());
+        for (BlockPos cell : TargetingArrayBlockEntity.stationCells(helper.absolutePos(at), Direction.NORTH)) {
+            helper.getLevel().setBlockAndUpdate(cell, ModBlocks.MACHINE_CASING.get().defaultBlockState());
+        }
+        array.refreshRelays(helper.getLevel());
+        helper.assertTrue(array.isStation(), "the station should be complete");
         helper.assertTrue(array.activeChannels() == 6, "5 relays give 6 channels, got " + array.activeChannels());
         helper.assertTrue(array.inventory().isItemValid(5, beacon), "channel 6 is open with 5 relays");
-        helper.getLevel().setBlockAndUpdate(slots.get(2), Blocks.AIR.defaultBlockState());
+        helper.assertTrue(helper.getLevel().getBlockState(slots.get(0)).getValue(TargetingRelayBlock.FORMED), "counted relays are drawn by the array");
+        helper.assertBlockProperty(at, TargetingArrayBlock.STATION, true);
+        // ports may replace casings of the lower layer and feed the array
+        helper.setBlock(new BlockPos(3, 1, 3), ModBlocks.ENERGY_PORT.get());
+        helper.setBlock(new BlockPos(5, 1, 4), ModBlocks.ITEM_PORT.get());
+        array.refreshRelays(helper.getLevel());
+        helper.assertTrue(array.isStation() && array.ports().size() == 2, "both ports should be part of the station");
+        var energy = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(new BlockPos(3, 1, 3)), null);
+        helper.assertTrue(energy != null && energy.receiveEnergy(1000, false) == 1000 && array.energy().getEnergyStored() == 1000,
+                "the energy port should feed the array");
+        var items = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(new BlockPos(5, 1, 4)), null);
+        helper.assertTrue(items != null && items.insertItem(0, beacon.copy(), false).isEmpty(), "the item port should take beacons");
+        helper.setBlock(new BlockPos(4, 2, 3), ModBlocks.ITEM_PORT.get());
+        array.refreshRelays(helper.getLevel());
+        helper.assertFalse(array.isStation(), "ports only fit in the lower layer");
+        helper.setBlock(new BlockPos(4, 2, 3), ModBlocks.MACHINE_CASING.get());
+        array.refreshRelays(helper.getLevel());
+        // a relay without its full pole stops counting and shows its own model again
+        helper.getLevel().setBlockAndUpdate(slots.get(2).below(2), Blocks.AIR.defaultBlockState());
         array.refreshRelays(helper.getLevel());
         helper.assertTrue(array.activeChannels() == 5, "4 relays: 5 channels, got " + array.activeChannels());
+        helper.assertFalse(helper.getLevel().getBlockState(slots.get(2)).getValue(TargetingRelayBlock.FORMED), "the lost relay is unformed");
+        // a missing casing breaks the station
+        helper.setBlock(new BlockPos(4, 2, 4), Blocks.AIR);
+        array.refreshRelays(helper.getLevel());
+        helper.assertTrue(array.activeChannels() == 1 && !array.isStation(), "no station, no relays, got " + array.activeChannels());
+        helper.assertFalse(helper.getLevel().getBlockState(slots.get(0)).getValue(TargetingRelayBlock.FORMED), "relays are released");
+        helper.assertBlockProperty(at, TargetingArrayBlock.STATION, false);
+        helper.assertTrue(helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK,
+                helper.absolutePos(new BlockPos(3, 1, 3)), null) == null, "a broken station's port exposes nothing");
+        // breaking the array releases its relays too
+        helper.setBlock(new BlockPos(4, 2, 4), ModBlocks.MACHINE_CASING.get());
+        array.refreshRelays(helper.getLevel());
+        helper.assertTrue(helper.getLevel().getBlockState(slots.get(0)).getValue(TargetingRelayBlock.FORMED), "counted again");
+        helper.setBlock(at, Blocks.AIR);
+        helper.assertFalse(helper.getLevel().getBlockState(slots.get(0)).getValue(TargetingRelayBlock.FORMED),
+                "a broken array releases its relays");
         helper.succeed();
     }
 

@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "stellarharvest:service_tower_copper"
+          "name": "stellarharvest:deluge_tank"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "stellarharvest:blocks/service_tower_copper"
+  "random_sequence": "stellarharvest:blocks/deluge_tank"
 }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "stellarharvest:service_tower_copper"
+        "recipe": "stellarharvest:service_tower_netherite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "stellarharvest:service_tower_copper"
+      "stellarharvest:service_tower_netherite"
     ]
   }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "stellarharvest:block/deluge_tank_top",
+    "side": "stellarharvest:block/deluge_tank_side"
+  }
+}

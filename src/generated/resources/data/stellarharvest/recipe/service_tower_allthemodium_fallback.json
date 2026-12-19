@@ -12,10 +12,10 @@
       "item": "minecraft:iron_bars"
     },
     "M": {
-      "tag": "c:ingots/netherite"
+      "tag": "c:storage_blocks/netherite"
     },
     "S": {
-      "item": "stellarharvest:service_tower_steel"
+      "item": "stellarharvest:service_tower_netherite"
     }
   },
   "pattern": [
@@ -24,7 +24,7 @@
     "MBM"
   ],
   "result": {
-    "count": 4,
+    "count": 8,
     "id": "stellarharvest:service_tower_allthemodium"
   }
 }

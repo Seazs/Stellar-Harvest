@@ -22,9 +22,9 @@ Every resource has a tier from 1 to 6, and so does every drone.
 
 | Tier | Drone material | Launched by |
 | --- | --- | --- |
-| 1 | Iron | Orbital Launcher, any launch pad |
-| 2 | Gold | Orbital Launcher, copper tower |
-| 3 | Diamond | steel tower |
-| 4 | Netherite | allthemodium tower |
-| 5 | Allthemodium | vibranium tower |
+| 1 | Iron | Orbital Launcher, any launch complex |
+| 2 | Gold | Orbital Launcher, iron tower |
+| 3 | Diamond | diamond tower |
+| 4 | Netherite | netherite tower |
+| 5 | Allthemodium | allthemodium tower |
 | 6 | Unobtainium | unobtainium tower |

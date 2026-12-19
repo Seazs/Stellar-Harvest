@@ -14,15 +14,29 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Fourth machine: scans targeting beacons (3 at a time) to find asteroids for the fleet. */
+/**
+ * Fourth machine: scans targeting beacons to find asteroids for the fleet. A holographic table alone; built into a
+ * station ({@link #STATION}) it turns into a full controller block (the hologram moves to the station's roof).
+ */
 public class TargetingArrayBlock extends OwnedMachineBlock {
     public static final MapCodec<TargetingArrayBlock> CODEC = simpleCodec(TargetingArrayBlock::new);
+    public static final BooleanProperty STATION = BooleanProperty.create("station");
 
     public TargetingArrayBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(STATION, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(STATION);
     }
 
     @Override
@@ -57,6 +71,7 @@ public class TargetingArrayBlock extends OwnedMachineBlock {
             for (int i = 0; i < array.inventory().getSlots(); i++) {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), array.inventory().getStackInSlot(i));
             }
+            array.releaseStation(level);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

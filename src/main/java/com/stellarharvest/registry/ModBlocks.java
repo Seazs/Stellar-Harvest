@@ -6,7 +6,7 @@ import com.stellarharvest.block.FleetTerminalBlock;
 import com.stellarharvest.block.LaunchPadControllerBlock;
 import com.stellarharvest.block.LaunchWellBlock;
 import com.stellarharvest.block.PortBlock;
-import com.stellarharvest.block.DishPartBlock;
+import com.stellarharvest.block.FormedPartBlock;
 import com.stellarharvest.block.StructureBlock;
 import com.stellarharvest.block.StructureBlock.Part;
 import java.util.List;
@@ -45,7 +45,7 @@ public final class ModBlocks {
             BLOCKS.register("launch_well", () -> new LaunchWellBlock(machine()
                     .lightLevel(state -> state.getValue(com.stellarharvest.block.OwnedMachineBlock.ACTIVE) ? 10 : 0)));
     /** Service tower segment materials, tier 2..6. */
-    public static final List<String> TOWER_MATERIALS = List.of("copper", "steel", "allthemodium", "vibranium", "unobtainium");
+    public static final List<String> TOWER_MATERIALS = List.of("iron", "diamond", "netherite", "allthemodium", "unobtainium");
     public static final List<DeferredBlock<StructureBlock>> SERVICE_TOWERS = TOWER_MATERIALS.stream()
             .map(m -> BLOCKS.register("service_tower_" + m,
                     () -> new StructureBlock(Part.TOWER, TOWER_MATERIALS.indexOf(m) + 2, machine())))
@@ -64,13 +64,15 @@ public final class ModBlocks {
     // ---- capture dish
     public static final DeferredBlock<CaptureDishControllerBlock> CAPTURE_DISH_CONTROLLER =
             BLOCKS.register("capture_dish_controller", () -> new CaptureDishControllerBlock(machine()));
-    public static final DeferredBlock<DishPartBlock> DISH_PANEL =
-            BLOCKS.register("dish_panel", () -> new DishPartBlock(Part.DISH_PANEL, machine()));
-    public static final DeferredBlock<DishPartBlock> DISH_MAST =
-            BLOCKS.register("dish_mast", () -> new DishPartBlock(Part.DISH_MAST,
+    public static final DeferredBlock<FormedPartBlock> DISH_PANEL =
+            BLOCKS.register("dish_panel", () -> new FormedPartBlock(Part.DISH_PANEL, machine()));
+    public static final DeferredBlock<FormedPartBlock> DISH_MAST =
+            BLOCKS.register("dish_mast", () -> new FormedPartBlock(Part.DISH_MAST,
                     net.minecraft.world.level.block.Block.box(5, 0, 5, 11, 16, 11), machine().noOcclusion()));
-    public static final DeferredBlock<DishPartBlock> DISH_FOCUS =
-            BLOCKS.register("dish_focus", () -> new DishPartBlock(Part.DISH_FOCUS, machine().lightLevel(s -> 12)));
+    public static final DeferredBlock<FormedPartBlock> DELUGE_TANK =
+            BLOCKS.register("deluge_tank", () -> new FormedPartBlock(Part.DELUGE_TANK, machine()));
+    public static final DeferredBlock<FormedPartBlock> DISH_FOCUS =
+            BLOCKS.register("dish_focus", () -> new FormedPartBlock(Part.DISH_FOCUS, machine().lightLevel(s -> 12)));
 
     private ModBlocks() {}
 
@@ -79,7 +81,7 @@ public final class ModBlocks {
         List<DeferredBlock<? extends net.minecraft.world.level.block.Block>> out = new java.util.ArrayList<>(List.of(
                 LAUNCH_PAD_CONTROLLER, LAUNCH_PLATE, LAUNCH_PLATE_HAZARD, LAUNCH_WELL));
         out.addAll(SERVICE_TOWERS);
-        out.addAll(List.of(SERVICE_TOWER_CAP, CAPTURE_DISH_CONTROLLER, MACHINE_CASING, DISH_PANEL, DISH_MAST, DISH_FOCUS,
+        out.addAll(List.of(SERVICE_TOWER_CAP, DELUGE_TANK, CAPTURE_DISH_CONTROLLER, MACHINE_CASING, DISH_PANEL, DISH_MAST, DISH_FOCUS,
                 ENERGY_PORT, ITEM_PORT));
         return out;
     }

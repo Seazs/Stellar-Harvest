@@ -1,6 +1,6 @@
 package com.stellarharvest.block.entity;
 
-import com.stellarharvest.block.DishPartBlock;
+import com.stellarharvest.block.FormedPartBlock;
 import com.stellarharvest.block.OwnedMachineBlock;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -88,8 +88,8 @@ public class CaptureDishControllerBlockEntity extends OrbitalReceiverBlockEntity
     private static void setFormed(Level level, BlockPos focus, boolean formed) {
         for (BlockPos p : CaptureDish.dishParts(focus)) {
             BlockState state = level.getBlockState(p);
-            if (state.getBlock() instanceof DishPartBlock && state.getValue(DishPartBlock.FORMED) != formed) {
-                level.setBlock(p, state.setValue(DishPartBlock.FORMED, formed), Block.UPDATE_ALL);
+            if (state.getBlock() instanceof FormedPartBlock && state.getValue(FormedPartBlock.FORMED) != formed) {
+                level.setBlock(p, state.setValue(FormedPartBlock.FORMED, formed), Block.UPDATE_ALL);
             }
         }
     }

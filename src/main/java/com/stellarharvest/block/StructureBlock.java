@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.Block;
  * {@link #tier()} is only meaningful for service tower segments.
  */
 public class StructureBlock extends Block {
-    public enum Part { PLATE, WELL, TOWER, TOWER_CAP, CASING, DISH_PANEL, DISH_MAST, DISH_FOCUS }
+    public enum Part { PLATE, WELL, TOWER, TOWER_CAP, CASING, DISH_PANEL, DISH_MAST, DISH_FOCUS, DELUGE_TANK }
 
     private final Part part;
     private final int tier;
